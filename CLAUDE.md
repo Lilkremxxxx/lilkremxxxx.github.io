@@ -16,7 +16,7 @@ Browser ──► GitHub Pages (static, nguồn: nhánh gh-pages do workflow bui
 ### 1. Frontend public — `index.html` + `assets/`
 - **Không có build step, không Tailwind.** CSS thuần: `assets/css/tokens.css` (tokens, `.lens` = vật liệu kính, `.btn`, `.chip`), `site.css` (layout), `article.css` (render block bài viết, dùng chung với admin). JS là ES module: `assets/js/site.js` (router, render, motion), `content.js` (nội dung mặc định EN/VN + `mergeSections`), `blocks.js` (render block, dùng chung), `api.js` (fetch + API base), `scene.js` (nền three.js).
 - Thư viện qua CDN có pin version: GSAP 3.13.0 (+ScrollTrigger, SplitText), three 0.170.0 (import động, chỉ tải khi rảnh). Font Geist/Inter/JetBrains Mono, Material Symbols Rounded (subset qua `icon_names=`, **phải sắp xếp abc**; thêm icon mới thì thêm vào danh sách).
-- **Trang chủ là một trang cuộn dài**: `#hero #about #project #skill #education #writing #contact`. Routes `/about` `/project` `/skill` `/education` `/contact` cuộn tới section; `/blog`, `/blog/:slug` là view riêng. `/admin/blog` (cũ) chuyển tới `/admin/`. Link nội bộ cần class `nav-link`.
+- **Trang chủ là một trang cuộn dài**: `#hero #about #project #papers #skill #education #writing #contact`. Routes `/about` `/project` `/papers` `/skill` `/education` `/contact` cuộn tới section; `/blog`, `/blog/:slug` là view riêng. `/admin/blog` (cũ) chuyển tới `/admin/`. Link nội bộ cần class `nav-link`.
 - **Deep link trên GitHub Pages:** `404.html` lưu path vào `sessionStorage['spa:redirect']`, `site.js` khôi phục.
 - **Nội dung trang chủ**: render từ `SITE_DEFAULTS` ngay lập tức, sau đó lấy `GET /api/site` (chờ tối đa 900ms trước khi chạy intro) và ghép đè từng section. API lỗi → vẫn hiện nội dung mặc định.
 - **Motion**: intro hero (SplitText), reveal riêng cho từng section (ScrollTrigger, `once`), chuyển view bằng GSAP. Mọi thứ tắt khi `prefers-reduced-motion`; nội dung không bao giờ bị ẩn nếu JS lỗi (lớp `motion-ok` + failsafe 2.5s trong `<head>`).
@@ -25,6 +25,7 @@ Browser ──► GitHub Pages (static, nguồn: nhánh gh-pages do workflow bui
 - **Kính (liquid glass)**: `.lens` gần trong suốt (3.5% trắng, `blur(7px) saturate(185%) brightness(0.78)`), viền sáng `::before` xoay theo `--sheen-angle` (site.js cập nhật khi cuộn). Nav/dock/bài đọc dùng biến `--glass`/`--glass-blur` riêng, đậm hơn để dễ đọc.
 - **Reveal khi cuộn**: mỗi section một `gsap.context` (`REVEALS` + `setupReveals(ids)`). Render lại section nào thì gọi `setupReveals(['id'])` cho đúng section đó — không gọi lại `gsap.from()` trên phần tử đang ẩn.
 - **Blog**: code block chỉ hiện dưới heading kiểu Method/Implementation/… (`isCodeVisibleInSection`). Thứ tự ghim và bài ẩn lấy từ section `blog` (`{ featured: [slug], hidden: [slug] }`, chỉnh ở admin "Blog listing"; mặc định trong `content.js`).
+- **Bài viết song ngữ**: bản tiếng Việt là một bài riêng có slug kết thúc bằng `-vi` (ví dụ `finstar` và `finstar-vi`). Danh sách chỉ hiện bản đúng ngôn ngữ đang chọn (`postVersion` trong site.js); ghim/ẩn dùng slug gốc.
 - **i18n**: field nội dung là chuỗi hoặc `{ en, vn }` (`localize`), chuỗi giao diện ở `UI` trong `content.js`. Lưu lựa chọn ở `localStorage['preferred_lang']`.
 
 ### 2. Admin — `admin/index.html` + `assets/js/admin.js` + `assets/css/admin.css`

@@ -28,8 +28,8 @@ export const SITE_DEFAULTS = {
         period: 'Jul 2025 – Dec 2025',
         place: 'Remote, Part-time',
         description: {
-          en: 'Developed internal and sales chatbots using n8n and LangGraph. Managed PostgreSQL, Cassandra, and ScyllaDB integrations. Built the core backend system for RAG-based chatbot responses.',
-          vn: 'Phát triển chatbot nội bộ và bán hàng sử dụng n8n và LangGraph. Quản lý tích hợp PostgreSQL, Cassandra, và ScyllaDB. Xây dựng hệ thống backend cốt lõi cho phản hồi chatbot dựa trên RAG.'
+          en: 'Developed sales and internal chatbots, including MOS course-consultation agents, using n8n, LangGraph, and RAG. Migrated 10+ n8n workflows (payments, customer care) to Python services with about 20 APIs in two weeks. Built backend pipelines for file upload, data processing, PostgreSQL/ScyllaDB queries, and context-aware responses.',
+          vn: 'Phát triển chatbot bán hàng và nội bộ, gồm agent tư vấn khóa học MOS, bằng n8n, LangGraph và RAG. Chuyển hơn 10 workflow n8n (thanh toán, chăm sóc khách hàng) sang dịch vụ Python với khoảng 20 API trong hai tuần. Xây pipeline backend cho tải tệp, xử lý dữ liệu, truy vấn PostgreSQL/ScyllaDB và phản hồi theo ngữ cảnh.'
         }
       },
       {
@@ -38,8 +38,8 @@ export const SITE_DEFAULTS = {
         period: 'Aug 2025 – Dec 2025',
         place: 'Hanoi, Vietnam',
         description: {
-          en: 'Built ML models for house price forecasting, internal company chatbots, rule-based agents, and a CV parsing chatbot.',
-          vn: 'Xây dựng các mô hình ML để dự báo giá nhà, chatbot nội bộ công ty, hệ thống agent dựa trên luật và chatbot phân tích CV.'
+          en: 'Built machine-learning and deep-learning prediction models, including house-price-per-square-meter forecasting. Developed internal business chatbots, including a rule-based assistant for company policies and regulations. Automated CV screening with n8n, receiving, classifying, and storing about 30 candidate CVs per day by job position.',
+          vn: 'Xây các mô hình dự đoán học máy và học sâu, gồm dự báo giá nhà theo mét vuông. Phát triển chatbot nội bộ, gồm trợ lý dựa trên luật cho chính sách và quy định công ty. Tự động hóa sàng lọc CV bằng n8n: nhận, phân loại và lưu khoảng 30 CV ứng viên mỗi ngày theo vị trí.'
         }
       },
       {
@@ -58,24 +58,42 @@ export const SITE_DEFAULTS = {
     title: { en: 'Featured projects', vn: 'Dự án nổi bật' },
     items: [
       {
+        name: 'FinSTAR',
+        url: 'https://github.com/Lilkremxxxx/Finstar',
+        postUrl: '/blog/finstar',
+        badge: '',
+        role: 'Tech Lead / AI Engineer',
+        period: 'Sep 2026 – Dec 2026',
+        stack: ['Python', 'PyTorch', 'LightGBM', 'Qwen2.5', 'LoRA'],
+        bullets: [
+          { en: 'Forecasts whether 48 HOSE stocks beat or lag the market over 5 sessions, with Vietnamese explanations.', vn: 'Dự báo 48 cổ phiếu HOSE mạnh hơn hay yếu hơn thị trường trong 5 phiên, kèm lời giải thích tiếng Việt.' },
+          { en: 'Built a leakage-safe, point-in-time dataset of 79,676 stock-days from prices, news, macro, financial and ESG reports.', vn: 'Xây bộ dữ liệu point-in-time chống rò rỉ gồm 79.676 mẫu cổ phiếu-ngày từ giá, tin tức, vĩ mô, báo cáo tài chính và ESG.' },
+          { en: 'Trained LightGBM and multi-task Qwen2.5 LoRA models; fine-tuned an explainer passing 97.4% of automatic format and number checks.', vn: 'Huấn luyện LightGBM và Qwen2.5 LoRA đa nhiệm; tinh chỉnh mô hình giải thích đạt 97,4% bộ kiểm tra tự động về cấu trúc và số liệu.' },
+          { en: 'Benchmarked 500+ neural time-series runs (LSTM, TCN, PatchTST) against LightGBM on walk-forward folds.', vn: 'So sánh hơn 500 lượt chạy mạng chuỗi thời gian (LSTM, TCN, PatchTST) với LightGBM trên các fold walk-forward.' },
+          { en: 'Deployed a nightly live benchmark with SHA-256-sealed forecasts, scored against a Gemini web-search agent.', vn: 'Triển khai benchmark trực tiếp hằng đêm, dự báo được niêm phong bằng SHA-256 và so với agent Gemini có tìm kiếm web.' }
+        ]
+      },
+      {
         name: 'Invera',
         url: 'https://github.com/Lilkremxxxx/Invera-AI_Interview_Practice_Platform',
-        badge: 'Current',
+        postUrl: '',
+        badge: '',
         role: 'Tech Lead / AI Engineer',
-        period: 'Jan 2026 – Present',
-        stack: ['Python', 'FastAPI', 'DeepSeek LLM', 'Vosk', 'MediaPipe'],
+        period: 'Jan 2026 – Jun 2026',
+        stack: ['Python', 'FastAPI', 'DeepSeek', 'Vosk', 'MediaPipe'],
         bullets: [
-          { en: 'Developed a full-stack AI-powered mock interview platform for realistic video interview simulations.', vn: 'Phát triển nền tảng phỏng vấn mô phỏng tích hợp AI full-stack để phỏng vấn video chân thực.' },
-          { en: 'Architected scalable AI microservices within FastAPI backend, serving DeepSeek and Vosk models.', vn: 'Thiết kế microservices AI có khả năng mở rộng trong backend FastAPI, phục vụ mô hình DeepSeek và Vosk.' },
-          { en: 'Engineered advanced prompt pipelines and scoring algorithms to automatically analyze transcripts and provide feedback.', vn: 'Lập trình các luồng prompt nâng cao và thuật toán chấm điểm để tự động phân tích bản ghi và cung cấp phản hồi.' },
-          { en: 'Built data ingestion pipelines using MediaPipe and NLP to clean STT artifacts.', vn: 'Xây dựng các luồng thu thập dữ liệu bằng MediaPipe và NLP để làm sạch kết quả STT.' }
+          { en: 'AI mock-interview platform with speech-to-text and LLM scoring, with 400+ registered users.', vn: 'Nền tảng phỏng vấn thử bằng AI với chuyển giọng nói thành văn bản và chấm điểm bằng LLM, hơn 400 người dùng đăng ký.' },
+          { en: 'Built FastAPI services for DeepSeek scoring and streaming Vosk speech-to-text at under 300 ms p95 latency.', vn: 'Xây các dịch vụ FastAPI cho chấm điểm bằng DeepSeek và nhận dạng giọng nói Vosk dạng luồng, độ trễ p95 dưới 300 ms.' },
+          { en: 'Designed prompt pipelines, scoring algorithms, transcript cleaning, and MediaPipe/NLP telemetry for evaluation.', vn: 'Thiết kế luồng prompt, thuật toán chấm điểm, làm sạch bản ghi và telemetry MediaPipe/NLP để đánh giá.' },
+          { en: 'Added MediaPipe webcam telemetry (gaze, blinking, posture) and spoken Vietnamese/English TTS feedback.', vn: 'Thêm telemetry webcam bằng MediaPipe (ánh nhìn, chớp mắt, tư thế) và phản hồi giọng nói TTS tiếng Việt/Anh.' }
         ]
       },
       {
         name: 'Verba',
         url: 'https://github.com/Lilkremxxxx/Verba-AI-Meeting-Recognition',
+        postUrl: '',
         badge: '',
-        role: 'Tech Lead / AI Engineer',
+        role: 'AI Engineer',
         period: 'Jan 2026 – Apr 2026',
         stack: ['Python', 'FastAPI', 'PostgreSQL', 'PhoWhisper', 'Gemini API'],
         bullets: [
@@ -86,28 +104,47 @@ export const SITE_DEFAULTS = {
       }
     ]
   },
+  papers: {
+    title: { en: 'Accepted papers', vn: 'Bài báo được nhận' },
+    items: [
+      {
+        title: 'FinSTAR-Data: An Auditable, Leakage-Resistant Multimodal Data Engineering Pipeline for Quantitative Finance in Emerging Markets',
+        venue: 'IEEE COMNETSAT 2026',
+        note: { en: 'Accepted at the IEEE Intl. Conference on Communication, Networks and Satellite.', vn: 'Được nhận tại hội nghị IEEE Intl. Conference on Communication, Networks and Satellite.' },
+        url: ''
+      },
+      {
+        title: 'An Integrated Multi-Source Machine Learning Framework for Stroke Risk Prediction with Synthetic Energy Expenditure Estimation',
+        venue: 'BIOXPLORE 2026',
+        note: { en: 'Accepted for conference presentation.', vn: 'Được nhận trình bày tại hội nghị.' },
+        url: ''
+      }
+    ]
+  },
   skills: {
     title: { en: 'Technical skills', vn: 'Kỹ năng kỹ thuật' },
     groups: [
-      { name: 'Languages', items: ['Python', 'C++', 'SQL'] },
-      { name: 'AI & Machine Learning', items: ['PyTorch', 'TensorFlow', 'Keras', 'LangGraph', 'RAG'] },
-      { name: 'Data Science & CV', items: ['Pandas', 'NumPy', 'Matplotlib', 'MediaPipe'] },
-      { name: 'Backend, DB & Tools', items: ['FastAPI', 'PostgreSQL', 'ScyllaDB', 'Docker', 'Git'] }
+      { name: 'Programming', items: ['Python', 'C++', 'SQL'] },
+      { name: 'AI/ML', items: ['PyTorch', 'Hugging Face Transformers', 'PEFT/LoRA', 'Unsloth', 'LightGBM', 'scikit-learn'] },
+      { name: 'LLM/Agents', items: ['RAG', 'LangGraph', 'AI Agents', 'Vector Search', 'Prompt Engineering'] },
+      { name: 'Data/CV', items: ['Pandas', 'NumPy', 'Matplotlib', 'MediaPipe'] },
+      { name: 'Backend/Tools', items: ['FastAPI', 'PostgreSQL', 'ScyllaDB', 'Docker', 'Git', 'Linux', 'n8n'] }
     ]
   },
   education: {
     title: { en: 'Education', vn: 'Học vấn' },
     schools: [
-      { name: 'FPT University', location: 'Hanoi, Vietnam', degree: { en: 'Bachelor of Artificial Intelligence', vn: 'Cử nhân Trí tuệ Nhân tạo' }, period: 'Oct 2023 – Dec 2027' },
-      { name: 'Hanoi University', location: 'Hanoi, Vietnam', degree: { en: 'Bachelor of Arts in English Language', vn: 'Cử nhân Ngôn ngữ Anh' }, period: 'Oct 2024 – Dec 2028' }
+      { name: 'FPT University', location: 'Hanoi, Vietnam', degree: { en: 'Bachelor of Artificial Intelligence', vn: 'Cử nhân Trí tuệ Nhân tạo' }, period: 'Oct 2023 – Dec 2026' },
+      { name: 'Hanoi University', location: 'Hanoi, Vietnam', degree: { en: 'Bachelor of Arts in English Language', vn: 'Cử nhân Ngôn ngữ Anh' }, period: 'Oct 2024 – Dec 2027' }
     ],
     certTitle: { en: 'Certifications', vn: 'Chứng chỉ' },
     certifications: [
+      { name: 'Samsung Innovation Campus – Artificial Intelligence Course 2026', url: '/sic_ai_2026.pdf' },
       { name: 'Deep Learning', url: 'https://www.coursera.org/account/accomplishments/specialization/R0H3228D8BIW' },
       { name: 'Natural Language Processing', url: 'https://www.coursera.org/account/accomplishments/specialization/7ZKMSIDH9BME' },
       { name: 'IBM Introduction to Machine Learning', url: 'https://www.coursera.org/account/accomplishments/specialization/8SF9DW8VCNVD' },
-      { name: 'KS57_1_Digital Ecosystem: From Governance to Business', url: 'https://www.coursera.org/account/accomplishments/badge/o42QDBg9SEiNkAwYPahIww' },
-      { name: 'KS57_2_Key Activities of Digital Transformation', url: 'https://www.coursera.org/account/accomplishments/badge/InW0A-xTSpe1tAPsU7qXnQ' },
+      { name: 'Digital Ecosystem: From Governance to Business', url: 'https://www.coursera.org/account/accomplishments/badge/o42QDBg9SEiNkAwYPahIww' },
+      { name: 'Key Activities of Digital Transformation', url: 'https://www.coursera.org/account/accomplishments/badge/InW0A-xTSpe1tAPsU7qXnQ' },
       { name: 'Fundamentals of Deep Learning', url: '/nvidia_dl.pdf' }
     ]
   },
@@ -123,7 +160,7 @@ export const SITE_DEFAULTS = {
   },
   // Blog listing: pinned posts show first in this order; hidden posts stay reachable by URL but leave the lists.
   blog: {
-    featured: ['healthcare-stroke-prediction', 'lung-cancer-aff-cpp-inference'],
+    featured: ['finstar', 'healthcare-stroke-prediction', 'lung-cancer-aff-cpp-inference'],
     hidden: ['welcome-to-my-blog']
   },
   social: {
@@ -141,7 +178,7 @@ export const UI = {
   en: {
     nav_about: 'About', nav_work: 'Work', nav_skills: 'Skills', nav_education: 'Education', nav_blog: 'Blog', nav_contact: 'Contact',
     resume: 'Resume', lang_switch: 'Tiếng Việt', lang_short: 'VN',
-    view_repo: 'View on GitHub', experience: 'Experience',
+    view_repo: 'View on GitHub', read_post: 'Read the write-up', experience: 'Experience',
     writing: 'Latest writing', all_posts: 'All posts', blog_title: 'Writing', blog_intro: 'Paper-style notes on the models I build: method, evidence, and what I would change next.',
     min_read: 'min read', back_to_blog: 'All posts', next_post: 'Next', contents: 'Contents',
     loading_posts: 'Loading posts…', posts_failed: 'Posts could not be loaded right now.', retry: 'Try again', no_posts: 'No posts published yet.',
@@ -152,7 +189,7 @@ export const UI = {
   vn: {
     nav_about: 'Giới thiệu', nav_work: 'Dự án', nav_skills: 'Kỹ năng', nav_education: 'Học vấn', nav_blog: 'Blog', nav_contact: 'Liên hệ',
     resume: 'Hồ sơ', lang_switch: 'English', lang_short: 'EN',
-    view_repo: 'Xem trên GitHub', experience: 'Kinh nghiệm',
+    view_repo: 'Xem trên GitHub', read_post: 'Đọc bài viết', experience: 'Kinh nghiệm',
     writing: 'Bài viết mới', all_posts: 'Tất cả bài viết', blog_title: 'Bài viết', blog_intro: 'Ghi chép kiểu paper về các mô hình tôi xây dựng: phương pháp, kết quả và điều sẽ cải thiện tiếp.',
     min_read: 'phút đọc', back_to_blog: 'Tất cả bài viết', next_post: 'Tiếp', contents: 'Mục lục',
     loading_posts: 'Đang tải bài viết…', posts_failed: 'Chưa tải được bài viết.', retry: 'Thử lại', no_posts: 'Chưa có bài viết nào.',

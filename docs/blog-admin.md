@@ -34,6 +34,7 @@ Changing the password revokes every issued login token.
 - **Posts**: search, filter by status, create, edit, delete (inline confirm). Content is a list of blocks
   (paragraph, heading, image, code, quote, link, table) with a live preview. `Ctrl/Cmd + S` saves.
   Code blocks only show on the site under Method/Implementation/Pipeline/Model/Data/Results-style headings — the editor warns when one will be hidden.
+- **Vietnamese version of a post**: create a second post whose slug is the original slug plus `-vi`. The site shows the one that matches the visitor's language.
 - **Tags**: rename (renaming onto an existing name merges the two) or delete.
 - **Home page**: one form per section (Hero, About & experience, Projects, Skills, Education, Contact, Links & CV).
   Each text has English and optional Vietnamese. Saving makes it live immediately; "Reset to default" returns to the built-in text in `assets/js/content.js`.

@@ -10,7 +10,7 @@ if (!motion) root.classList.remove('motion-ok');
 root.classList.add('motion-armed');
 
 const SITE_TIMEOUT_MS = 900;
-const SECTION_ROUTES = { '/about': 'about', '/project': 'project', '/skill': 'skill', '/education': 'education', '/contact': 'contact' };
+const SECTION_ROUTES = { '/about': 'about', '/project': 'project', '/papers': 'papers', '/skill': 'skill', '/education': 'education', '/contact': 'contact' };
 const SECTION_PATHS = Object.fromEntries(Object.entries(SECTION_ROUTES).map(([path, id]) => [id, path]));
 const SITE_TITLE = 'Nguyen Nhat Bang — AI Engineer';
 
@@ -131,7 +131,10 @@ function renderProjects() {
             <h3 class="project__name">${esc(project.name)}${project.badge ? `<span class="badge-live">${esc(project.badge)}</span>` : ''}</h3>
             <p class="project__role">${esc(project.role)}</p>
             <span class="meta">${esc(project.period)}</span>
-            ${project.url ? `<div class="project__repo">${anchor(project.url, 'btn btn--sm', `${brandIcon('github')}${esc(ui('view_repo'))}`)}</div>` : ''}
+            ${project.url || project.postUrl ? `<div class="project__repo">
+              ${project.url ? anchor(project.url, 'btn btn--sm', `${brandIcon('github')}${esc(ui('view_repo'))}`) : ''}
+              ${project.postUrl ? anchor(project.postUrl, 'btn btn--sm', `<span class="icon" aria-hidden="true">auto_stories</span>${esc(ui('read_post'))}`) : ''}
+            </div>` : ''}
           </div>
           <ul class="project__bullets">
             ${(project.bullets || []).map((bullet) => `<li>${esc(t(bullet))}</li>`).join('')}
@@ -139,6 +142,22 @@ function renderProjects() {
           <div class="project__stack">${(project.stack || []).map((item) => `<span class="chip">${esc(item)}</span>`).join('')}</div>
         </article>`).join('')}
     </div>`;
+}
+
+function renderPapers() {
+  const papers = state.content.papers;
+  const section = $('#papers');
+  section.hidden = !(papers.items || []).length;
+  section.innerHTML = `
+    <h2 class="section-title" data-reveal="head">${esc(t(papers.title))}</h2>
+    <ol class="papers">
+      ${(papers.items || []).map((paper) => `
+        <li class="paper lens" data-specular>
+          <span class="paper__venue">${esc(paper.venue)}</span>
+          <h3>${paper.url ? anchor(paper.url, '', esc(paper.title)) : esc(paper.title)}</h3>
+          <p>${esc(t(paper.note))}</p>
+        </li>`).join('')}
+    </ol>`;
 }
 
 function renderSkills() {
@@ -246,6 +265,7 @@ function renderHome() {
   renderHero();
   renderAbout();
   renderProjects();
+  renderPapers();
   renderSkills();
   renderEducation();
   renderContact();
@@ -278,15 +298,24 @@ function fetchPosts() {
   return state.postsPromise;
 }
 
+// A Vietnamese version of a post is a second post whose slug ends in "-vi". Lists and links use the one for
+// the current language and never show both.
+function postVersion(slug, lang = state.lang) {
+  const base = slug.replace(/-vi$/, '');
+  const has = (candidate) => (state.posts || []).some((post) => post.slug === candidate);
+  const wanted = lang === 'vn' ? `${base}-vi` : base;
+  return has(wanted) ? wanted : slug;
+}
+
 // Order and visibility come from the admin's "Blog listing" settings.
 function orderedPosts() {
   const featured = new Map((state.content.blog?.featured || []).map((slug, index) => [slug, index]));
   const hidden = new Set(state.content.blog?.hidden || []);
   return [...(state.posts || [])]
-    .filter((post) => !hidden.has(post.slug))
+    .filter((post) => !hidden.has(post.slug.replace(/-vi$/, '')) && !hidden.has(post.slug) && postVersion(post.slug) === post.slug)
     .sort((a, b) => {
-      const rankA = featured.get(a.slug) ?? 999;
-      const rankB = featured.get(b.slug) ?? 999;
+      const rankA = featured.get(a.slug.replace(/-vi$/, '')) ?? 999;
+      const rankB = featured.get(b.slug.replace(/-vi$/, '')) ?? 999;
       if (rankA !== rankB) return rankA - rankB;
       return new Date(b.publishedAt || 0) - new Date(a.publishedAt || 0);
     });
@@ -298,10 +327,12 @@ function postListHtml(posts) {
       ${posts.map((post) => `
         <li class="post-row">
           <a class="nav-link" href="/blog/${attr(encodeURIComponent(post.slug))}">
+            <span class="post-row__cover">${post.coverImageUrl ? `<img src="${attr(safeUrl(post.coverImageUrl, ''))}" alt="" loading="lazy" decoding="async">` : ''}</span>
             <span class="meta">${esc(formatDate(post.publishedAt))}</span>
             <h3>${esc(post.title)}</h3>
-            <span class="icon" aria-hidden="true">arrow_forward</span>
             <p>${esc(post.excerpt)}</p>
+            ${(post.tags || []).length ? `<span class="post-row__tags">${post.tags.map((tag) => `<span class="chip">${esc(tag)}</span>`).join('')}</span>` : ''}
+            <span class="icon" aria-hidden="true">arrow_forward</span>
           </a>
         </li>`).join('')}
     </ol>`;
@@ -368,7 +399,7 @@ async function showPost(slug) {
 
   document.title = `${post.title} — ${state.content.hero.name}`;
   const toc = buildToc(post.contentBlocks || [], post.title);
-  const all = state.posts || [];
+  const all = orderedPosts();
   const index = all.findIndex((item) => item.slug === slug);
   const next = index >= 0 ? all[index - 1] || all[index + 1] || null : null;
   const tocLinks = toc.map((item) => `<li><a href="#${attr(item.id)}" data-toc="${attr(item.id)}">${esc(item.label)}</a></li>`).join('');
@@ -533,7 +564,7 @@ function navigate(href) {
 // ---------------------------------------------------------------- Navigation state
 
 function updateNav(sectionId) {
-  const key = sectionId === 'hero' || !sectionId ? null : sectionId === 'writing' ? 'blog' : sectionId;
+  const key = sectionId === 'hero' || !sectionId ? null : sectionId === 'writing' ? 'blog' : sectionId === 'papers' ? 'project' : sectionId;
   $$('[data-nav]').forEach((link) => link.setAttribute('aria-current', String(link.dataset.nav === key)));
   const indicator = $('.nav-indicator');
   const active = $(`#nav-links [data-nav="${key}"]`);
@@ -567,11 +598,16 @@ const SECTION_FOCUS = {
   hero: { x: 1.9, intensity: 1 },
   about: { x: 1.9, intensity: 0.95 },
   project: { x: 0, intensity: 0.9 },
+  papers: { x: 0, intensity: 0.85 },
   skill: { x: 0, intensity: 0.9 },
   education: { x: 0, intensity: 0.9 },
   writing: { x: 0, intensity: 0.85 },
   contact: { x: 1.9, intensity: 0.95 }
 };
+
+// On phones the field runs right behind the text, so it dims once the hero is passed.
+const narrow = window.matchMedia('(max-width: 760px)');
+const homeIntensity = (id) => (SECTION_FOCUS[id] || SECTION_FOCUS.hero).intensity * (narrow.matches ? (id === 'hero' ? 0.8 : 0.5) : 1);
 
 // Blog list: a compact galaxy in the empty space right of the title. Post: behind the contents column.
 const READING_FOCUS = {
@@ -625,7 +661,8 @@ function updateSceneFromScroll() {
   scene.scrub(current.shape, next.shape, t);
   const a = SECTION_FOCUS[current.id] || SECTION_FOCUS.hero;
   const b = SECTION_FOCUS[next.id] || a;
-  scene.setFocus({ x: a.x + (b.x - a.x) * t, intensity: a.intensity + (b.intensity - a.intensity) * t });
+  const from = homeIntensity(current.id);
+  scene.setFocus({ x: a.x + (b.x - a.x) * t, intensity: from + (homeIntensity(next.id) - from) * t });
 }
 
 let scrollFrame = 0;
@@ -656,7 +693,7 @@ function startSceneWhenIdle() {
     if (!controller) return;
     state.scene = controller;
     if (state.route?.name === 'home') {
-      controller.setFocus(SECTION_FOCUS.hero);
+      controller.setFocus({ ...SECTION_FOCUS.hero, intensity: homeIntensity('hero') });
       // The boot morph runs first; scroll scrubbing resumes when it finishes.
       setTimeout(updateSceneFromScroll, 2700);
     } else {
@@ -718,6 +755,9 @@ const REVEALS = {
       ease: 'expo.out',
       clearProps: 'clipPath'
     }, card, 'top 88%'));
+  },
+  papers: (add, section) => {
+    add($$('.paper', section), { y: 36, autoAlpha: 0, duration: 0.8, stagger: 0.12, ease: 'expo.out' }, $('.papers', section));
   },
   skill: (add, section) => {
     const panel = $('.skills', section);
@@ -815,7 +855,11 @@ function bindEvents() {
     renderHome();
     setupReveals();
     if (state.route?.name === 'blog') showBlogList();
-    if (state.route?.name === 'post') showPost(state.route.slug);
+    if (state.route?.name === 'post') {
+      const slug = postVersion(state.route.slug);
+      if (slug === state.route.slug) showPost(slug);
+      else navigate(`/blog/${encodeURIComponent(slug)}`);
+    }
     updateNav(state.route?.name === 'home' ? state.activeSection : 'blog');
   });
 

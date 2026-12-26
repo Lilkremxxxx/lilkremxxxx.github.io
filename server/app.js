@@ -17,7 +17,7 @@ const corsOrigins = (process.env.CORS_ORIGINS || 'https://lilkremxxxx.github.io,
   .filter(Boolean);
 
 const POST_STATUSES = ['draft', 'published', 'archived'];
-const SITE_SECTION_KEYS = ['hero', 'about', 'education', 'skills', 'projects', 'contact', 'social', 'blog'];
+const SITE_SECTION_KEYS = ['hero', 'about', 'education', 'skills', 'projects', 'papers', 'contact', 'social', 'blog'];
 const SLUG_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const MAX_SECTION_BYTES = 200 * 1024;
 const UPLOAD_DIR = process.env.UPLOAD_DIR || join(dirname(fileURLToPath(import.meta.url)), '..', 'uploads');

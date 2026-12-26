@@ -61,15 +61,33 @@ const SECTIONS = {
       {
         key: 'items', label: 'Projects', type: 'repeat', itemName: 'project',
         itemTitle: (item) => item.name,
-        blank: () => ({ name: '', url: '', badge: '', role: '', period: '', stack: [], bullets: [{ en: '', vn: '' }] }),
+        blank: () => ({ name: '', url: '', badge: '', role: '', period: '', stack: [], postUrl: '', bullets: [{ en: '', vn: '' }] }),
         fields: [
           { key: 'name', label: 'Name', type: 'text', half: true },
           { key: 'badge', label: 'Badge', type: 'text', half: true, hint: 'e.g. Current. Leave empty for none.' },
           { key: 'role', label: 'Your role', type: 'text', half: true },
           { key: 'period', label: 'Period', type: 'text', half: true },
           { key: 'url', label: 'Repository / link', type: 'url' },
+          { key: 'postUrl', label: 'Write-up', type: 'url', hint: 'A blog post, e.g. /blog/finstar. Leave empty for none.' },
           { key: 'stack', label: 'Stack', type: 'list', hint: 'Comma-separated, e.g. Python, FastAPI' },
           { key: 'bullets', label: 'Highlights', type: 'repeat', itemName: 'highlight', of: { type: 'i18n-area' }, blank: () => ({ en: '', vn: '' }), itemTitle: (item, index) => `Highlight ${index + 1}` }
+        ]
+      }
+    ]
+  },
+  papers: {
+    label: 'Papers', icon: 'auto_stories', sitePath: '/papers',
+    fields: [
+      { key: 'title', label: 'Section title', type: 'i18n' },
+      {
+        key: 'items', label: 'Papers', type: 'repeat', itemName: 'paper',
+        itemTitle: (item) => item.title,
+        blank: () => ({ title: '', venue: '', note: { en: '', vn: '' }, url: '' }),
+        fields: [
+          { key: 'title', label: 'Title', type: 'text' },
+          { key: 'venue', label: 'Venue', type: 'text', half: true },
+          { key: 'url', label: 'Link', type: 'url', half: true },
+          { key: 'note', label: 'Status', type: 'i18n' }
         ]
       }
     ]
