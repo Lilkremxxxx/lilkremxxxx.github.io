@@ -1,5 +1,6 @@
 import { UI, localize, mergeSections } from './content.js';
 import { apiFetch } from './api.js';
+import { createShowcase } from './showcase.js';
 import { blocksToHtml, buildToc, escapeHtml as esc, escapeAttribute as attr, safeUrl } from './blocks.js';
 
 const root = document.documentElement;
@@ -10,8 +11,7 @@ if (!motion) root.classList.remove('motion-ok');
 root.classList.add('motion-armed');
 
 const SITE_TIMEOUT_MS = 900;
-const SECTION_ROUTES = { '/about': 'about', '/project': 'project', '/papers': 'papers', '/skill': 'skill', '/education': 'education', '/contact': 'contact' };
-const SECTION_PATHS = Object.fromEntries(Object.entries(SECTION_ROUTES).map(([path, id]) => [id, path]));
+const SECTION_ROUTES = { '/about': 'about', '/project': 'project', '/papers': 'papers', '/skill': 'skill', '/education': 'education' };
 const SITE_TITLE = 'Nguyen Nhat Bang — AI Engineer';
 
 const state = {
@@ -21,7 +21,8 @@ const state = {
   postsPromise: null,
   route: null,
   scene: null,
-  activeSection: 'hero',
+  tunnel: null,
+  activeSection: 'about',
   revealCtx: {},
   heroPlayed: false,
   tocHeadings: []
@@ -57,23 +58,96 @@ function anchor(href, className, inner, { newTab = false } = {}) {
   const classes = [className, isInternal(url) ? 'nav-link' : ''].filter(Boolean).join(' ');
   let extra = '';
   if (isFile(url) && !newTab) extra = ' download';
-  else if (!isInternal(url) && !url.startsWith('#')) extra = ' target="_blank" rel="noopener noreferrer"';
+  else if (!isInternal(url) && !/^(#|mailto:|tel:)/.test(url)) extra = ' target="_blank" rel="noopener noreferrer"';
   return `<a href="${attr(url)}"${classes ? ` class="${classes}"` : ''}${extra}>${inner}</a>`;
 }
 
 // ---------------------------------------------------------------- Home sections
 
-function renderHero() {
-  const hero = state.content.hero;
-  const social = state.content.social;
-  const current = (state.content.projects.items || []).find((project) => project.badge);
-  const base = state.content.education.schools?.[0]?.location || '';
+// A phone on its side is too short for one stop per screen, so it gets the plain list, like reduced motion.
+const shortScreen = window.matchMedia('(max-height: 480px)');
+const isFlat = () => !motion || shortScreen.matches;
+shortScreen.addEventListener('change', () => {
+  const id = hashId(); // renderShowcase() writes the stop at the old scroll position into the address
+  renderShowcase();
+  if (state.route?.name === 'home') scrollToSection(id);
+});
+
+// A hand-typed address may hold a broken escape such as "#%".
+function hashId() {
+  try {
+    return decodeURIComponent(location.hash.slice(1));
+  } catch (_error) {
+    return '';
+  }
+}
+
+const slugOf = (name) => String(name || '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+
+// Products first, then the AI skills: one list for the panels, the tunnel and the search.
+function showcaseItems() {
+  const { projects, tools } = state.content;
+  return [
+    ...(projects.items || []).map((item) => ({ ...item, summary: item.bullets?.[0], id: slugOf(item.name) })),
+    ...(tools.items || []).map((item) => ({ ...item, skill: true, id: slugOf(item.name) }))
+  ];
+}
+
+function demoHtml(item) {
+  const src = safeUrl(item.video, '');
+  if (!src) return '';
+  const media = /\.(mp4|webm)$/i.test(src)
+    ? `<video src="${attr(src)}" poster="${attr(src.replace(/\.\w+$/, '.webp'))}" muted loop playsinline tabindex="0" preload="none" width="1200" height="600" aria-label="${attr(`${item.name} demo`)}"></video>`
+    : `<img src="${attr(src)}" alt="${attr(`${item.name} demo`)}" loading="lazy" width="1200" height="600">`;
+  return `<figure class="stop__demo">${media}${t(item.caption) ? `<figcaption>${esc(t(item.caption))}</figcaption>` : ''}</figure>`;
+}
+
+// One box per tool; its commands stay hidden until the box is pressed.
+function installHtml(id) {
+  const tools = state.content.tools.install || [];
+  if (!tools.length) return '';
+  return `<div class="stop__install">
+    <div class="stop__tools"><span class="meta">${esc(ui('install_with'))}</span>${tools.map((tool, index) => `<button type="button" data-install aria-expanded="false" aria-controls="${attr(`install-${id}-${index}`)}">${esc(tool.name)}</button>`).join('')}</div>
+    ${tools.map((tool, index) => `<div class="stop__commands" id="${attr(`install-${id}-${index}`)}" hidden><p class="meta">${esc(t(tool.hint))}</p>${(tool.commands || []).map((line) => `<button type="button" data-copy="${attr(line)}"><code>${esc(line)}</code><span>${esc(ui('copy'))}</span></button>`).join('')}</div>`).join('')}
+  </div>`;
+}
+
+function stopHtml(item) {
+  return `
+    <article class="stop${item.skill ? ' stop--skill' : ''}" data-id="${attr(item.id)}"${!isFlat() ? '' : ` id="${attr(item.id)}"`}>
+      ${demoHtml(item)}
+      <p class="stop__kind">${esc(ui(item.skill ? 'kind_tool' : 'kind_product'))}</p>
+      <h2>${esc(item.name)}</h2>
+      ${item.role ? `<p class="meta">${esc([item.role, item.period].filter(Boolean).join(' · '))}</p>` : ''}
+      <p class="stop__what">${esc(t(item.summary))}</p>
+      ${item.stack?.length ? `<p class="stop__stack">${item.stack.map((name) => `<span class="chip">${esc(name)}</span>`).join('')}</p>` : ''}
+      ${item.skill ? installHtml(item.id) : ''}
+      <div class="stop__actions">
+        ${item.liveUrl ? anchor(item.liveUrl, 'btn btn--primary btn--sm', `${esc(ui('try_live'))}<span class="icon" aria-hidden="true">north_east</span>`) : ''}
+        ${item.url ? anchor(item.url, 'btn btn--sm', `${brandIcon('github')}${esc(ui('view_repo'))}`) : ''}
+        ${item.postUrl ? anchor(item.postUrl, 'btn btn--sm', `<span class="icon" aria-hidden="true">auto_stories</span>${esc(ui('read_post'))}`) : ''}
+        ${item.skill ? '' : anchor('/project', 'btn btn--sm btn--ghost', esc(ui('details')))}
+      </div>
+    </article>`;
+}
+
+function renderShowcase() {
+  const { hero, social, tools } = state.content;
+  const items = showcaseItems();
   // The CV button follows the active CV unless the admin gave it another link (the old repo path counts as "CV").
   const customHref = hero.primaryCta?.href;
   const primaryHref = !customHref || customHref === '/Nguyen_Nhat_Bang_AI_Engineer.pdf' ? social.cvUrl : customHref;
-  $('#hero').innerHTML = `
-    <div class="hero__grid">
-      <div class="hero__inner">
+  const links = (skill, title) => {
+    const list = items.filter((item) => Boolean(item.skill) === skill);
+    return list.length ? `<div class="index${skill ? ' index--skill' : ''}"><h2 class="index__title">${esc(title)}</h2><ul>${list.map((item) => `<li><a class="nav-link" href="/#${attr(item.id)}">${esc(item.name)}</a></li>`).join('')}</ul></div>` : '';
+  };
+  const section = $('#showcase');
+  section.classList.toggle('tunnel--flat', isFlat());
+  section.style.setProperty('--stops', items.length + 2);
+  section.innerHTML = `
+    <div class="tunnel__screen">
+      <div class="stop stop--open" id="hero">
+        <p class="hero__status" data-hero><span class="status-dot" aria-hidden="true"></span>${esc(t(hero.status))}</p>
         <h1 class="hero__name" data-hero>${esc(hero.name)}</h1>
         <p class="hero__role" data-hero>${esc(t(hero.role))}</p>
         <p class="hero__claim" data-hero>${esc(t(hero.claim))}</p>
@@ -81,19 +155,52 @@ function renderHero() {
           ${anchor(primaryHref, 'btn btn--primary', `<span class="icon" aria-hidden="true">download</span>${esc(t(hero.primaryCta?.label))}`)}
           ${anchor(hero.secondaryCta?.href || '/contact', 'btn', `${esc(t(hero.secondaryCta?.label))}<span class="icon" aria-hidden="true">arrow_forward</span>`)}
         </div>
+        <nav class="indexes" data-hero aria-label="${attr(ui('nav_work'))}">${links(false, ui('products'))}${links(true, t(tools.title))}</nav>
       </div>
-      <aside class="hero__lens lens" data-hero data-specular>
-        <p class="hero__status"><span class="status-dot" aria-hidden="true"></span>${esc(t(hero.status))}</p>
-        <dl class="hero__facts">
-          ${current ? `<div><dt>${esc(ui('now'))}</dt><dd>${esc(current.role)} · ${esc(current.name)}</dd></div>` : ''}
-          ${base ? `<div><dt>${esc(ui('based'))}</dt><dd>${esc(base)}</dd></div>` : ''}
-        </dl>
-        <div class="hero__links">
-          ${social.github ? anchor(social.github, 'text-link', `${brandIcon('github')}GitHub`) : ''}
-          ${social.linkedin ? anchor(social.linkedin, 'text-link', `${brandIcon('linkedin')}LinkedIn`) : ''}
-        </div>
-      </aside>
-    </div>`;
+      ${items.map(stopHtml).join('')}
+      <nav class="stop stop--end" aria-labelledby="next-title">
+        <h2 id="next-title">${esc(ui('next_title'))}</h2>
+        <div class="next">${[['/about', 'nav_about'], ['/project', 'nav_projects'], ['/skill', 'nav_skills'], ['/education', 'nav_education'], ['/blog', 'nav_blog']].map(([href, key]) => `<a class="nav-link" href="${href}">${esc(ui(key))}<span class="icon" aria-hidden="true">arrow_forward</span></a>`).join('')}</div>
+      </nav>
+    </div>
+    ${isFlat() ? '' : items.map((item, index) => `<span class="tunnel__anchor" id="${attr(item.id)}" style="--at:${index + 1}"></span>`).join('')}`;
+  if (!isFlat() && state.route?.name === 'home') showcase.refresh();
+  armSnap();
+  // The tunnel holds one mark per item: rebuild it only when the list itself changed.
+  const key = JSON.stringify(items.map((item) => [item.shape, item.skill]));
+  if (state.tunnel && state.tunnelKey !== key) buildTunnel();
+}
+
+// Letting go between two stops would leave a half-faded panel, so the page glides on to the stop ahead.
+// Close to a stop it stays put: a small nudge must not turn the page.
+function armSnap() {
+  state.snap?.kill();
+  state.snap = null;
+  if (isFlat() || !window.ScrollTrigger || state.route?.name !== 'home') return;
+  gsap.registerPlugin(window.ScrollTrigger);
+  window.ScrollTrigger.config({ ignoreMobileResize: true });
+  const section = $('#showcase');
+  const gaps = $$('.stop', section).length - 1;
+  state.snap = window.ScrollTrigger.create({
+    start: 0,
+    end: () => section.offsetHeight - window.innerHeight,
+    snap: {
+      snapTo(progress, self) {
+        const x = progress * gaps;
+        if (Math.abs(x - Math.round(x)) < 0.14) return progress;
+        return (self.direction > 0 ? Math.ceil(x) : Math.floor(x)) / gaps;
+      },
+      inertia: false, directional: false, delay: 0.12, duration: { min: 0.35, max: 0.8 }, ease: 'power2.inOut'
+    }
+  });
+}
+
+function buildTunnel() {
+  const items = showcaseItems();
+  state.tunnel?.dispose();
+  state.tunnelKey = JSON.stringify(items.map((item) => [item.shape, item.skill]));
+  state.tunnel = state.createTunnel(state.scene, [...items, { end: true }], () => showcase.state);
+  if (state.route?.name === 'home') state.scene.setHost(state.tunnel);
 }
 
 function renderAbout() {
@@ -107,13 +214,15 @@ function renderAbout() {
       </div>
       <div class="lens" data-specular>
         <span class="timeline__rail" aria-hidden="true"></span>
+        <span class="timeline__fill" aria-hidden="true"></span>
+        <span class="timeline__dot" aria-hidden="true"></span>
         <ol class="timeline" aria-label="${attr(ui('experience'))}">
           ${(about.experience || []).map((item) => `
             <li class="timeline__item">
               <h3 class="timeline__role">${esc(t(item.role))}</h3>
               <p class="timeline__org">${esc(item.org)}${item.place ? ` · ${esc(item.place)}` : ''}</p>
               <span class="meta">${esc(item.period)}</span>
-              <p class="timeline__desc">${esc(t(item.description))}</p>
+              <ul class="timeline__desc">${t(item.description).split('\n').filter(Boolean).map((line) => `<li>${esc(line)}</li>`).join('')}</ul>
             </li>`).join('')}
         </ol>
       </div>
@@ -125,8 +234,8 @@ function renderProjects() {
   $('#project').innerHTML = `
     <h2 class="section-title" data-reveal="head">${esc(t(projects.title))}</h2>
     <div class="projects">
-      ${(projects.items || []).map((project) => `
-        <article class="project lens" data-specular>
+      ${(projects.items || []).map((project, index) => `
+        <article class="project lens" data-specular style="--i:${index}">
           <div>
             <h3 class="project__name">${esc(project.name)}${project.badge ? `<span class="badge-live">${esc(project.badge)}</span>` : ''}</h3>
             <p class="project__role">${esc(project.role)}</p>
@@ -140,6 +249,7 @@ function renderProjects() {
             ${(project.bullets || []).map((bullet) => `<li>${esc(t(bullet))}</li>`).join('')}
           </ul>
           <div class="project__stack">${(project.stack || []).map((item) => `<span class="chip">${esc(item)}</span>`).join('')}</div>
+          <span class="project__shade" aria-hidden="true"></span>
         </article>`).join('')}
     </div>`;
 }
@@ -196,53 +306,31 @@ function renderEducation() {
     </div>`;
 }
 
-function renderContact() {
-  const contact = state.content.contact;
-  const social = state.content.social;
-  $('#contact').innerHTML = `
-    <h2 class="contact__title" data-reveal="head">${esc(t(contact.title))}</h2>
-    <div class="contact__grid">
+function renderFooter() {
+  const { contact, social, hero } = state.content;
+  const facebook = contact.facebookUrl || social.facebook;
+  const short = (url) => String(url).replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, '');
+  const row = (href, icon, label, value) => `
+    <li>${anchor(href, 'contact-item', `<span class="contact-item__icon">${icon}</span><span><span class="contact-item__label">${esc(label)}</span><span class="contact-item__value">${esc(value)}</span></span><span class="icon" aria-hidden="true">north_east</span>`)}</li>`;
+  const icon = (name) => `<span class="icon" aria-hidden="true">${name}</span>`;
+  $('#site-footer').innerHTML = `
+    <div class="site-footer__main">
       <div>
+        <h2>${esc(t(contact.title))}</h2>
         <p class="section-lead">${esc(t(contact.intro))}</p>
-        <div class="hero__actions">
-          ${anchor(social.cvUrl, 'btn btn--primary', `<span class="icon" aria-hidden="true">download</span>${esc(ui('resume'))}`)}
-          ${contact.email ? `<a class="btn" href="mailto:${attr(contact.email)}"><span class="icon" aria-hidden="true">mail</span>${esc(ui('email'))}</a>` : ''}
-        </div>
+        <div class="hero__actions">${anchor(social.cvUrl, 'btn btn--primary', `<span class="icon" aria-hidden="true">download</span>${esc(ui('resume'))}`)}</div>
       </div>
-      <ul class="contact-list lens">
-        ${contact.email ? `
-          <li class="contact-item">
-            <span class="contact-item__icon"><span class="icon" aria-hidden="true">mail</span></span>
-            <div><span class="contact-item__label">${esc(ui('email'))}</span><a class="contact-item__value" href="mailto:${attr(contact.email)}">${esc(contact.email)}</a></div>
-            <button class="btn btn--sm" type="button" data-copy="${attr(contact.email)}"><span class="icon" aria-hidden="true">content_copy</span><span>${esc(ui('copy_email'))}</span></button>
-          </li>` : ''}
-        ${contact.phone ? `
-          <li class="contact-item">
-            <span class="contact-item__icon"><span class="icon" aria-hidden="true">call</span></span>
-            <div><span class="contact-item__label">${esc(t(contact.phoneLabel) || ui('phone'))}</span><a class="contact-item__value" href="tel:${attr(contact.phone.replace(/\s+/g, ''))}">${esc(contact.phone)}</a></div>
-          </li>` : ''}
-        ${contact.facebookUrl ? `
-          <li class="contact-item">
-            <span class="contact-item__icon">${brandIcon('facebook')}</span>
-            <div><span class="contact-item__label">Facebook</span>${anchor(contact.facebookUrl, 'contact-item__value', esc(contact.facebookLabel || 'Facebook'))}</div>
-          </li>` : ''}
+      <ul class="contact-list">
+        ${contact.phone ? row(`tel:${contact.phone.replace(/\s+/g, '')}`, icon('call'), t(contact.phoneLabel) || ui('phone'), contact.phone) : ''}
+        ${contact.email ? row(`mailto:${contact.email}`, icon('mail'), ui('email'), contact.email) : ''}
+        ${social.linkedin ? row(social.linkedin, brandIcon('linkedin'), 'LinkedIn', short(social.linkedin)) : ''}
+        ${social.github ? row(social.github, brandIcon('github'), 'GitHub', short(social.github)) : ''}
+        ${facebook ? row(facebook, brandIcon('facebook'), 'Facebook', contact.facebookLabel || short(facebook)) : ''}
       </ul>
     </div>
-    <p class="closing">${esc(t(contact.closing))}</p>`;
-}
-
-function renderFooter() {
-  const social = state.content.social;
-  const links = [
-    social.github && anchor(social.github, 'text-link', `${brandIcon('github')}GitHub`),
-    social.linkedin && anchor(social.linkedin, 'text-link', `${brandIcon('linkedin')}LinkedIn`),
-    social.facebook && anchor(social.facebook, 'text-link', `${brandIcon('facebook')}Facebook`)
-  ].filter(Boolean);
-  $('#site-footer').innerHTML = `
-    <span>© ${new Date().getFullYear()} ${esc(state.content.hero.name)} · ${esc(ui('footer_rights'))}</span>
-    <nav aria-label="Social">${links.join('')}</nav>`;
+    <p class="site-footer__end"><span>${esc(t(contact.closing))}</span><span>© ${new Date().getFullYear()} ${esc(hero.name)} · ${esc(ui('footer_rights'))}</span></p>`;
   $('#nav-resume').setAttribute('href', safeUrl(social.cvUrl));
-  $('[data-bind="brand"]').textContent = state.content.hero.name;
+  $('[data-bind="brand"]').textContent = hero.name;
 }
 
 function renderWriting() {
@@ -262,13 +350,12 @@ function renderWriting() {
 }
 
 function renderHome() {
-  renderHero();
+  renderShowcase();
   renderAbout();
   renderProjects();
   renderPapers();
   renderSkills();
   renderEducation();
-  renderContact();
   renderFooter();
   if (state.posts) renderWriting();
 }
@@ -279,6 +366,11 @@ function applyUiStrings() {
     el.textContent = ui(el.dataset.ui);
   });
   $('#lang-toggle').setAttribute('aria-label', ui('lang_switch'));
+  $('#search-open').setAttribute('aria-label', ui('nav_search'));
+  $('#search').setAttribute('aria-label', ui('nav_search'));
+  $('#search-input').setAttribute('aria-label', ui('nav_search'));
+  $('#search-close').setAttribute('aria-label', ui('close'));
+  $('#search-input').placeholder = ui('search_placeholder');
 }
 
 // ---------------------------------------------------------------- Blog data
@@ -465,7 +557,9 @@ function parseRoute(pathname) {
   if (path === '/admin' || path.startsWith('/admin/')) return { name: 'admin' };
   if (path === '/blog') return { name: 'blog' };
   if (path.startsWith('/blog/')) return { name: 'post', slug: decodeURIComponent(path.slice(6)) };
-  return { name: 'home', section: SECTION_ROUTES[path] || null };
+  if (path === '/contact') return { name: 'about', section: 'site-footer' };
+  if (SECTION_ROUTES[path]) return { name: 'about', section: SECTION_ROUTES[path] };
+  return { name: 'home', section: hashId() || null };
 }
 
 function restoreSpaRedirect() {
@@ -482,7 +576,7 @@ function restoreSpaRedirect() {
 }
 
 function viewFor(name) {
-  return name === 'blog' ? $('#view-blog') : name === 'post' ? $('#view-post') : $('#view-home');
+  return name === 'blog' ? $('#view-blog') : name === 'post' ? $('#view-post') : name === 'about' ? $('#view-about') : $('#view-home');
 }
 
 async function swapView(nextName) {
@@ -496,6 +590,7 @@ async function swapView(nextName) {
   $$('.view').forEach((view) => {
     view.hidden = view !== next;
   });
+  $('#site-footer').hidden = nextName === 'home';
   window.scrollTo(0, 0);
   if (motion) {
     gsap.fromTo(next, { autoAlpha: 0, y: 16, filter: 'blur(6px)' }, { autoAlpha: 1, y: 0, filter: 'blur(0px)', duration: 0.5, ease: 'expo.out', clearProps: 'all' });
@@ -521,22 +616,43 @@ async function handleRoute({ initial = false } = {}) {
   $('#reading-progress').hidden = route.name !== 'post';
   state.tocHeadings = [];
 
+  if (route.name !== 'home') {
+    showcase.pause();
+    armSnap();
+    state.scene?.setHost(null);
+  }
   if (route.name === 'home') {
     document.title = SITE_TITLE;
     const wasHome = previous?.name === 'home';
     await swapView('home');
-    if (!wasHome) ScrollTrigger?.refresh();
-    scrollToSection(route.section, !initial && wasHome);
+    // Leaving a post: give the scene its pointer and drag back.
     state.scene?.setCalm(false);
     state.readingScene = false;
-    if (!wasHome && previous) {
-      // Coming back from the blog: dive and morph to the section in view, then scroll takes over.
-      const section = document.getElementById(route.section || state.activeSection) || $('#hero');
+    if (!wasHome) state.scene?.setHost(state.tunnel);
+    if (!wasHome && !isFlat()) showcase.measure();
+    scrollToSection(route.section, wasHome);
+    if (!wasHome && !isFlat()) showcase.refresh();
+    armSnap();
+    updateNav('home');
+  } else if (route.name === 'about') {
+    document.title = `${ui('nav_about')} — ${state.content.hero.name}`;
+    const wasAbout = previous?.name === 'about';
+    await swapView('about');
+    // Reveals are measured against the visible page, so they are armed on the first visit, not at boot.
+    if (!state.aboutArmed) {
+      state.aboutArmed = true;
+      setupReveals();
+    } else if (!wasAbout) ScrollTrigger?.refresh();
+    scrollToSection(route.section === 'about' ? null : route.section, wasAbout);
+    state.scene?.setCalm(false);
+    state.readingScene = false;
+    if (!wasAbout) {
+      const section = document.getElementById(route.section);
       state.scene?.dive();
-      state.scene?.setShape(section.dataset.shape || 'lorenz');
+      if (section.dataset.shape) state.scene?.setShape(section.dataset.shape);
     }
     requestAnimationFrame(updateSceneFromScroll);
-    updateNav(route.section || state.activeSection);
+    updateNav(route.section);
   } else if (route.name === 'blog') {
     document.title = `${ui('blog_title')} — ${state.content.hero.name}`;
     await swapView('blog');
@@ -553,18 +669,38 @@ async function handleRoute({ initial = false } = {}) {
 
 function navigate(href) {
   const url = new URL(href, location.origin);
-  if (url.pathname + url.hash === location.pathname + location.hash && parseRoute(url.pathname).name === 'home') {
-    scrollToSection(parseRoute(url.pathname).section, true);
+  // The contact block is the footer of every page but the home page, so there is nothing to load.
+  if (url.pathname === '/contact' && state.route?.name !== 'home') {
+    scrollToSection('site-footer', true);
+    return;
+  }
+  if (url.pathname + url.hash === location.pathname + location.hash && ['home', 'about'].includes(state.route?.name)) {
+    scrollToSection(state.route.name === 'home' ? url.hash.slice(1) : parseRoute(url.pathname).section, true);
     return;
   }
   history.pushState(null, '', url.pathname + url.search + url.hash);
   handleRoute();
 }
 
+// Last stop of the home page: fly through the ring, then open the page.
+function leaveTunnel(href) {
+  const { tunnel } = state;
+  if (!motion || !tunnel || isFlat()) return navigate(href);
+  if (tunnel.dive) return undefined;
+  gsap.to('.stop--end', { opacity: 0, scale: 1.25, duration: 0.45, ease: 'power2.in' });
+  return gsap.to(tunnel, {
+    dive: 1, duration: 0.8, ease: 'power2.in',
+    onComplete() {
+      navigate(href);
+      gsap.delayedCall(0.4, () => { tunnel.dive = 0; });
+    }
+  });
+}
+
 // ---------------------------------------------------------------- Navigation state
 
 function updateNav(sectionId) {
-  const key = sectionId === 'hero' || !sectionId ? null : sectionId === 'writing' ? 'blog' : sectionId === 'papers' ? 'project' : sectionId;
+  const key = sectionId === 'writing' ? 'blog' : ['project', 'papers'].includes(sectionId) ? 'about' : sectionId;
   $$('[data-nav]').forEach((link) => link.setAttribute('aria-current', String(link.dataset.nav === key)));
   const indicator = $('.nav-indicator');
   const active = $(`#nav-links [data-nav="${key}"]`);
@@ -578,9 +714,11 @@ function updateNav(sectionId) {
   indicator.style.opacity = '1';
 }
 
+const currentNav = () => (state.route?.name === 'about' ? state.activeSection : state.route?.name === 'home' ? 'home' : 'blog');
+
 function observeSections() {
   const observer = new IntersectionObserver((entries) => {
-    if (state.route?.name !== 'home') return;
+    if (state.route?.name !== 'about') return;
     entries.forEach((entry) => {
       if (!entry.isIntersecting) return;
       if (state.activeSection !== entry.target.id) state.scene?.wave();
@@ -588,26 +726,24 @@ function observeSections() {
       updateNav(entry.target.id);
     });
   }, { rootMargin: '-45% 0px -50% 0px' });
-  $$('#view-home > section').forEach((section) => observer.observe(section));
+  $$('#view-about > section').forEach((section) => observer.observe(section));
 }
 
 // ---------------------------------------------------------------- Scene
 
 // Where the field sits and how bright it is per section (x in world units; content side decides it).
 const SECTION_FOCUS = {
-  hero: { x: 1.9, intensity: 1 },
   about: { x: 1.9, intensity: 0.95 },
   project: { x: 0, intensity: 0.9 },
   papers: { x: 0, intensity: 0.85 },
   skill: { x: 0, intensity: 0.9 },
   education: { x: 0, intensity: 0.9 },
-  writing: { x: 0, intensity: 0.85 },
-  contact: { x: 1.9, intensity: 0.95 }
+  writing: { x: 0, intensity: 0.85 }
 };
 
-// On phones the field runs right behind the text, so it dims once the hero is passed.
+// On phones the field runs right behind the text, so it is dimmed.
 const narrow = window.matchMedia('(max-width: 760px)');
-const homeIntensity = (id) => (SECTION_FOCUS[id] || SECTION_FOCUS.hero).intensity * (narrow.matches ? (id === 'hero' ? 0.8 : 0.5) : 1);
+const homeIntensity = (id) => (SECTION_FOCUS[id] || SECTION_FOCUS.about).intensity * (narrow.matches ? 0.5 : 1);
 
 // Blog list: a compact galaxy in the empty space right of the title. Post: behind the contents column.
 const READING_FOCUS = {
@@ -634,18 +770,18 @@ const smoothstep = (edge0, edge1, x) => {
 // path does no DOM queries or layout reads.
 let sectionGeometry = null;
 function measureSections() {
-  sectionGeometry = $$('#view-home > section')
+  sectionGeometry = $$('#view-about > section')
     .filter((section) => !section.hidden)
     .map((section) => ({ id: section.id, shape: section.dataset.shape || 'lorenz', top: section.offsetTop, height: section.offsetHeight }));
 }
 const invalidateSections = () => {
   sectionGeometry = null;
 };
-if ('ResizeObserver' in window) new ResizeObserver(invalidateSections).observe($('#view-home'));
+if ('ResizeObserver' in window) new ResizeObserver(invalidateSections).observe($('#view-about'));
 
 function updateSceneFromScroll() {
   const scene = state.scene;
-  if (!scene || state.route?.name !== 'home') return;
+  if (!scene || state.route?.name !== 'about') return;
   if (!sectionGeometry) measureSections();
   const sections = sectionGeometry;
   if (!sections.length) return;
@@ -659,7 +795,7 @@ function updateSceneFromScroll() {
   const progress = (center - current.top) / Math.max(current.height, 1);
   const t = next === current ? 0 : smoothstep(0.6, 1, progress);
   scene.scrub(current.shape, next.shape, t);
-  const a = SECTION_FOCUS[current.id] || SECTION_FOCUS.hero;
+  const a = SECTION_FOCUS[current.id] || SECTION_FOCUS.about;
   const b = SECTION_FOCUS[next.id] || a;
   const from = homeIntensity(current.id);
   scene.setFocus({ x: a.x + (b.x - a.x) * t, intensity: from + (homeIntensity(next.id) - from) * t });
@@ -692,8 +828,12 @@ function startSceneWhenIdle() {
     const controller = await startScene($('#field'), { reducedMotion: reduceMotion });
     if (!controller) return;
     state.scene = controller;
-    if (state.route?.name === 'home') {
-      controller.setFocus({ ...SECTION_FOCUS.hero, intensity: homeIntensity('hero') });
+    if (motion) {
+      state.createTunnel = (await import('./tunnel.js')).createTunnel;
+      buildTunnel();
+    }
+    if (['home', 'about'].includes(state.route?.name)) {
+      controller.setFocus({ ...SECTION_FOCUS.about, intensity: homeIntensity('about') });
       // The boot morph runs first; scroll scrubbing resumes when it finishes.
       setTimeout(updateSceneFromScroll, 2700);
     } else {
@@ -710,27 +850,35 @@ function startSceneWhenIdle() {
 function playHeroIntro() {
   if (state.heroPlayed) return;
   state.heroPlayed = true;
-  if (!motion) {
+  if (!motion || state.route?.name !== 'home') {
     root.classList.add('hero-done');
     return;
   }
+  // Every line of the opening uses the move of the name: up from behind an edge, one after another.
   const items = $$('#hero [data-hero]');
-  const name = $('#hero .hero__name');
-  let split = null;
-  if (window.SplitText) {
-    gsap.registerPlugin(window.SplitText);
-    split = window.SplitText.create(name, { type: 'lines,words', mask: 'lines', linesClass: 'line' });
-  }
-  const tl = gsap.timeline({ defaults: { ease: 'expo.out' }, onComplete: () => {
+  const splits = [];
+  if (window.SplitText) gsap.registerPlugin(window.SplitText);
+  const tl = gsap.timeline({ defaults: { ease: 'expo.out', duration: 1.2 }, onComplete: () => {
     root.classList.add('hero-done');
     gsap.set(items, { clearProps: 'all' });
-    split?.revert();
+    splits.forEach((split) => split.revert());
   } });
-  tl.fromTo('#site-nav', { y: -24, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 0.9 }, 0);
-  tl.set(items, { opacity: 1 }, 0);
-  if (split) tl.from(split.words, { yPercent: 115, duration: 1.1, stagger: 0.06 }, 0.1);
-  else tl.from(name, { y: 40, autoAlpha: 0, duration: 1 }, 0.1);
-  tl.from(items.filter((item) => item !== name), { y: 18, autoAlpha: 0, filter: 'blur(8px)', duration: 0.9, stagger: 0.07 }, 0.35);
+  tl.fromTo('#site-nav', { y: -24, autoAlpha: 0 }, { y: 0, autoAlpha: 1 }, 0);
+  let at = 0.1;
+  items.forEach((item) => {
+    if (window.SplitText && item.matches('.hero__name, .hero__role, .hero__claim')) {
+      const isName = item.matches('.hero__name');
+      const split = window.SplitText.create(item, { type: isName ? 'lines,words' : 'lines', mask: 'lines', linesClass: 'line' });
+      splits.push(split);
+      const moving = isName ? split.words : split.lines;
+      tl.set(item, { opacity: 1 }, 0).from(moving, { yPercent: 130, stagger: 0.07 }, at);
+      at += moving.length * 0.07;
+    } else {
+      tl.fromTo(item, { y: 34, opacity: 0 }, { y: 0, opacity: 1 }, at);
+      at += 0.09;
+    }
+  });
+  return tl;
 }
 
 function revealList(elements) {
@@ -745,16 +893,35 @@ const REVEALS = {
     const timeline = $('.timeline', section);
     add($('.timeline__rail', section), { scaleY: 0, duration: 1.2, ease: 'expo.out' }, timeline);
     add($$('.timeline__item', section), { x: -14, autoAlpha: 0, duration: 0.7, stagger: 0.09, ease: 'expo.out' }, timeline);
+    // The light point runs from the first job to the last one with the scroll, a little behind it so it stays soft.
+    const items = $$('.timeline__item', section);
+    if (items.length < 2) return;
+    const dot = $('.timeline__dot', section);
+    const travel = () => items.at(-1).offsetTop - items[0].offsetTop;
+    const mark = () => items.forEach((item) => item.classList.toggle('is-on', gsap.getProperty(dot, 'y') >= item.offsetTop - items[0].offsetTop - 6));
+    timeline.classList.add('timeline--live');
+    mark();
+    gsap.timeline({
+      onUpdate: mark,
+      defaults: { ease: 'none', duration: 1 },
+      scrollTrigger: { trigger: timeline, start: 'clamp(top 40%)', endTrigger: items.at(-1), end: 'top 40%', scrub: 0.7, invalidateOnRefresh: true }
+    }).to(dot, { y: travel }, 0).fromTo($('.timeline__fill', section), { scaleY: 0 }, { scaleY: () => travel() / $('.timeline__fill', section).offsetHeight }, 0);
   },
+  // Cards stick and pile up (site.css); the one behind steps back while the next one slides over it.
   project: (add, section) => {
-    $$('.project', section).forEach((card) => add(card, {
-      y: 56,
-      autoAlpha: 0,
-      clipPath: 'inset(14% 0% 0% 0% round 32px)',
-      duration: 1,
-      ease: 'expo.out',
-      clearProps: 'clipPath'
-    }, card, 'top 88%'));
+    const cards = $$('.project', section);
+    cards.forEach((card, index) => {
+      window.ScrollTrigger.create({ trigger: card, start: 'top 62%', toggleClass: 'is-on' });
+      // One wave from top to bottom, tied to the scroll, so nothing pops in on its own.
+      gsap.from($$('.project__name, .project__role, .meta, .project__repo, .project__bullets li, .project__stack', card), {
+        y: 70, opacity: 0, stagger: 0.12, ease: 'power2.out', scrollTrigger: { trigger: card, start: 'top 95%', end: 'top 45%', scrub: 0.8 }
+      });
+      const next = cards[index + 1];
+      if (next && getComputedStyle(card).position === 'sticky') {
+        gsap.timeline({ defaults: { ease: 'none' }, scrollTrigger: { trigger: next, start: 'top bottom', end: 'top 15%', scrub: 0.8 } })
+          .to(card, { scale: 0.92, rotationX: -7, transformPerspective: 1400 }, 0).to($('.project__shade', card), { opacity: 0.6 }, 0);
+      }
+    });
   },
   papers: (add, section) => {
     add($$('.paper', section), { y: 36, autoAlpha: 0, duration: 0.8, stagger: 0.12, ease: 'expo.out' }, $('.papers', section));
@@ -769,14 +936,11 @@ const REVEALS = {
   },
   writing: (add, section) => {
     add($$('.post-row', section), { y: 18, autoAlpha: 0, duration: 0.6, stagger: 0.06, ease: 'expo.out' }, $('.post-list', section));
-  },
-  contact: (add, section) => {
-    add($$('.contact-item', section), { x: 16, autoAlpha: 0, duration: 0.6, stagger: 0.08, ease: 'expo.out' }, $('.contact-list', section));
   }
 };
 
 function setupReveals(ids = Object.keys(REVEALS)) {
-  if (!motion || !window.ScrollTrigger) return;
+  if (!motion || !window.ScrollTrigger || state.route?.name !== 'about') return;
   gsap.registerPlugin(window.ScrollTrigger);
   // The mobile URL bar resizes the viewport while scrolling; re-measuring every trigger then causes jank.
   window.ScrollTrigger.config({ ignoreMobileResize: true });
@@ -808,7 +972,8 @@ function bindEvents() {
       const href = link.getAttribute('href');
       if (href?.startsWith('/') && !href.startsWith('//')) {
         event.preventDefault();
-        navigate(href);
+        if (link.closest('.stop--end')) leaveTunnel(href);
+        else navigate(href);
         return;
       }
     }
@@ -823,19 +988,28 @@ function bindEvents() {
       return;
     }
 
+    const toolButton = event.target.closest('[data-install]');
+    if (toolButton) {
+      const open = toolButton.getAttribute('aria-expanded') !== 'true';
+      $$('[data-install]', toolButton.parentElement).forEach((button) => {
+        const shown = open && button === toolButton;
+        button.setAttribute('aria-expanded', String(shown));
+        document.getElementById(button.getAttribute('aria-controls')).hidden = !shown;
+      });
+      return;
+    }
+
     const copyButton = event.target.closest('[data-copy]');
     if (copyButton) {
       const label = copyButton.querySelector('span:last-child');
+      const before = label.textContent;
+      if (before === ui('copied')) return;
       navigator.clipboard?.writeText(copyButton.dataset.copy).then(() => {
         label.textContent = ui('copied');
-        copyButton.querySelector('.icon').textContent = 'check';
         setTimeout(() => {
-          label.textContent = ui('copy_email');
-          copyButton.querySelector('.icon').textContent = 'content_copy';
+          label.textContent = before;
         }, 1800);
-      }).catch(() => {
-        location.href = `mailto:${copyButton.dataset.copy}`;
-      });
+      }).catch(() => {});
       return;
     }
 
@@ -860,7 +1034,7 @@ function bindEvents() {
       if (slug === state.route.slug) showPost(slug);
       else navigate(`/blog/${encodeURIComponent(slug)}`);
     }
-    updateNav(state.route?.name === 'home' ? state.activeSection : 'blog');
+    updateNav(currentNav());
   });
 
   document.addEventListener('pointermove', (event) => {
@@ -872,10 +1046,115 @@ function bindEvents() {
   }, { passive: true });
 
   window.addEventListener('popstate', () => handleRoute());
+  bindSearch();
   window.addEventListener('scroll', onScrollFrame, { passive: true });
   window.addEventListener('resize', () => {
-    updateNav(state.route?.name === 'home' ? state.activeSection : 'blog');
+    if (!isFlat() && state.route?.name === 'home') showcase.measure();
+    updateNav(currentNav());
     onScrollFrame();
+  });
+}
+
+// ---------------------------------------------------------------- Showcase + search
+
+const showcase = createShowcase($('#showcase'), {
+  // The address follows the stop, so a link can be shared and Back returns to the same product.
+  onStop(index) {
+    if (state.route?.name !== 'home') return;
+    const id = showcaseItems()[index - 1]?.id;
+    history.replaceState(history.state, '', id ? `/${location.search}#${id}` : `/${location.search}`);
+  }
+});
+// The player bar appears when someone reaches for the clip, so it does not cover each clip as it starts.
+['pointerover', 'focusin', 'click'].forEach((type) => $('#showcase').addEventListener(type, (event) => {
+  if (event.target.tagName === 'VIDEO') event.target.controls = true;
+}));
+if (motion) {
+  gsap.ticker.lagSmoothing(0);
+  gsap.ticker.add((_time, deltaMs) => {
+    if (state.route?.name === 'home' && !isFlat()) showcase.tick(Math.min(deltaMs, 250) / 1000);
+  });
+}
+
+// Everything a visitor can look for. Titles follow the current language; both languages are searchable.
+function searchEntries() {
+  const { about, papers, skills, education, contact } = state.content;
+  const both = (value) => (value && typeof value === 'object' ? `${value.en || ''} ${value.vn || ''}` : String(value || ''));
+  const entry = (kind, title, href, note, ...text) => ({ kind, title: title || '', href, note: note || '', text: text.join(' ') });
+  const twin = (post) => (state.posts || []).filter((other) => other.slug.replace(/-vi$/, '') === post.slug.replace(/-vi$/, ''));
+  return [
+    ...showcaseItems().map((item) => entry(item.skill ? 'kind_tool' : 'kind_product', item.name, `/#${item.id}`, t(item.summary), both(item.summary), item.role, ...(item.stack || []), ...(item.bullets || []).map(both))),
+    ...orderedPosts().map((post) => ({ ...entry('kind_post', post.title, `/blog/${encodeURIComponent(post.slug)}`, post.excerpt, ...twin(post).flatMap((other) => [other.title, other.excerpt, ...(other.tags || [])]).filter(Boolean)), body: twin(post).flatMap((other) => (other.contentBlocks || []).map((block) => block.data?.text || '')).join(' ') })),
+    ...(papers.items || []).map((paper) => entry('kind_paper', paper.title, '/papers', paper.venue, paper.venue, both(paper.note))),
+    ...(about.experience || []).map((job) => entry('kind_job', `${t(job.role)}, ${job.org}`, '/about', job.period, both(job.role), both(job.description))),
+    ...(skills.groups || []).map((group) => entry('kind_skill', group.name, '/skill', (group.items || []).join(', '), ...(group.items || []))),
+    ...(education.schools || []).map((school) => entry('kind_education', school.name, '/education', t(school.degree), both(school.degree))),
+    ...(education.certifications || []).map((cert) => entry('kind_education', cert.name, '/education', t(education.certTitle), both(education.certTitle))),
+    entry('kind_contact', t(contact.title), '/contact', [contact.phone, contact.email].filter(Boolean).join(' · '), both(contact.title), both(contact.phoneLabel), 'LinkedIn GitHub Facebook Zalo email phone số điện thoại')
+  ];
+}
+
+function bindSearch() {
+  const dialog = $('#search');
+  const input = $('#search-input');
+  const results = $('#search-results');
+  let find = null;
+  let entries = [];
+  const list = (hits) => {
+    results.innerHTML = hits.length
+      ? `<ul>${hits.map((hit) => `<li>${anchor(hit.href, 'search__hit', `<span class="search__kind">${esc(ui(hit.kind))}</span><strong>${esc(hit.title)}</strong><span>${esc(hit.note)}</span>`)}</li>`).join('')}</ul>`
+      : `<p>${esc(ui('search_empty'))}</p>`;
+  };
+  const update = () => {
+    const query = input.value.trim();
+    if (!query) list(entries.filter((entry) => ['kind_product', 'kind_tool'].includes(entry.kind)));
+    else if (find) list(find(query));
+    else results.innerHTML = `<p>${esc(ui('search_loading'))}</p>`;
+  };
+  const open = async () => {
+    if (dialog.open) return;
+    dialog.showModal();
+    input.select();
+    find = null;
+    entries = searchEntries();
+    update();
+    await fetchPosts().catch(() => {}); // Without the API the rest of the site is still searchable.
+    entries = searchEntries();
+    try {
+      find = await (await import('./search.js')).buildSearch(entries);
+      update();
+    } catch (_error) {
+      results.innerHTML = `<p>${esc(ui('search_failed'))}</p>`;
+    }
+  };
+  $('#search-open').addEventListener('click', open);
+  input.addEventListener('input', update);
+  dialog.addEventListener('click', (event) => {
+    if (event.target === dialog || event.target.closest('a')) dialog.close();
+  });
+  $('#search-close').addEventListener('click', () => dialog.close());
+  $('.search__bar', dialog).addEventListener('submit', (event) => {
+    event.preventDefault();
+    $('a', results)?.click();
+  });
+  dialog.addEventListener('keydown', (event) => {
+    // Without this, Escape in a search field only clears the text.
+    if (event.key === 'Escape') {
+      event.preventDefault();
+      dialog.close();
+    }
+    if (event.key !== 'ArrowDown' && event.key !== 'ArrowUp') return;
+    const stops = [input, ...$$('a', results)];
+    const next = stops[stops.indexOf(document.activeElement) + (event.key === 'ArrowDown' ? 1 : -1)];
+    event.preventDefault();
+    next?.focus();
+  });
+  document.addEventListener('keydown', (event) => {
+    const typing = event.target.closest?.('input, textarea, [contenteditable]');
+    if ((event.key === '/' && !typing) || (event.key.toLowerCase() === 'k' && (event.ctrlKey || event.metaKey))) {
+      event.preventDefault();
+      open();
+    }
   });
 }
 
@@ -906,13 +1185,16 @@ async function boot() {
   }
   // SplitText measures lines, so wait (briefly) for the display font.
   await Promise.race([document.fonts?.ready, new Promise((resolve) => setTimeout(resolve, 600))]);
-  playHeroIntro();
+  const intro = playHeroIntro();
   setupReveals();
-  startSceneWhenIdle();
+  // Building the 3D scene blocks the page for a moment, so it waits until the text has come to rest.
+  if (intro) intro.call(startSceneWhenIdle, null, 1.5);
+  else startSceneWhenIdle();
 
   if (early === undefined) {
-    sitePromise.then((sections) => {
+    sitePromise.then(async (sections) => {
       if (!sections) return;
+      await intro?.then();
       state.content = mergeSections(sections);
       renderHome();
       setupReveals();
@@ -923,6 +1205,8 @@ async function boot() {
   fetchPosts().then(() => {
     renderWriting();
     setupReveals(['writing']);
+    // The list just pushed the footer down.
+    if (location.pathname === '/contact') scrollToSection('site-footer');
     onScrollFrame();
   }).catch(() => {});
 }

@@ -1,0 +1,40 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><link rel="stylesheet" href="common.css"><script src="assets/gsap.min.js"></script><script src="common.js"></script><style>
+.page { position: absolute; left: 20px; top: 20px; width: 1160px; height: 432px; border-radius: 26px; background: #f4f6fa; color: #1a2230; overflow: hidden; }
+.page p { position: absolute; left: 38px; width: 1100px; font-size: 66px; line-height: 1.34; font-weight: 650; }
+.m { position: relative; display: inline-block; white-space: pre; } .m::before { content: ""; position: absolute; inset: 4px -7px; z-index: -1; border-radius: 10px; background: var(--c); transform: scaleX(var(--m, 0)); transform-origin: 0 50%; }
+.page p { z-index: 0; } .one { --c: #a9cbff; } .two { --c: #ffb3a8; } .fix { --c: #d3f56b; }
+#scan { position: absolute; left: 0; top: 0; width: 100%; height: 90px; background: linear-gradient(#3992ff00, #3992ff55); border-bottom: 4px solid #3992ff; opacity: 0; }
+.foot { position: absolute; top: 462px; height: 124px; display: flex; align-items: center; gap: 18px; font-size: 54px; font-weight: 700; white-space: nowrap; opacity: 0; }
+.dot { width: 38px; height: 38px; border-radius: 9px; }
+.num { position: relative; font-size: 104px; font-weight: 800; line-height: 1; width: 74px; height: 104px; } .num b { position: absolute; left: 0; top: 0; opacity: 0; }
+</style></head><body><div id="root" data-composition-id="reviewer" data-start="0" data-duration="11" data-width="1200" data-height="600">
+<div class="page" id="page">
+  <p id="a1" style="top:26px"><span class="m one">We</span> can <span class="m two">clearly</span> see that <span class="m one">our</span> model beats the baseline.</p>
+  <p id="a2" style="top:224px">This work <span class="m two">proves that</span> deep learning solves the problem.</p>
+  <p id="b1" style="top:26px;opacity:0"><span class="m fix">The proposed</span> model <span class="m fix">outperforms</span> the baseline.</p>
+  <p id="b2" style="top:224px;opacity:0">The results <span class="m fix">suggest that</span> deep learning is a promising approach.</p>
+  <div id="scan"></div>
+</div>
+<div class="foot" id="total" style="left:36px"><span class="num"><b id="n0">0</b><b id="n1">1</b><b id="n2">2</b><b id="n3">3</b><b id="n4">4</b><b id="z" class="lime">0</b></span><span>issues</span></div>
+<div class="foot" id="kinds" style="left:380px"><span class="dot" style="background:#a9cbff"></span>First person<span class="dot" style="background:#ffb3a8;margin-left:34px"></span>Overclaim</div>
+<div class="foot lime" id="fixed" style="left:380px">Fixed and checked again</div>
+</div><script>
+// Both drafts were run through skills/bang-reviewer-report/scripts/measure.py: 4 findings (V1 2, R3 2), then 0.
+document.fonts.load('650 50px Nunito').then(() => {
+  tl.fromTo('#page', { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 0.6 }, 0).fromTo('#total', { opacity: 0 }, { opacity: 1, duration: 0.5 }, 0.5).set('#n0', { opacity: 1 }, 0);
+  tl.fromTo('#kinds', { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.5 }, 1.9);
+  tl.fromTo('#scan', { y: -100, opacity: 1 }, { y: 450, opacity: 1, duration: 3.2, ease: 'sine.inOut' }, 1).set('#scan', { opacity: 0 }, 4.2);
+  const marks = document.querySelectorAll('#a1 .m, #a2 .m');
+  [2.0, 2.2, 2.4, 3.1].forEach((at, i) => {
+    tl.fromTo(marks[i], { '--m': 0 }, { '--m': 1, duration: 0.4 }, at);
+    tl.to(`#n${i}`, { opacity: 0, y: -26, duration: 0.16, ease: 'none' }, at).fromTo(`#n${i + 1}`, { opacity: 0, y: 26 }, { opacity: 1, y: 0, duration: 0.18, ease: 'power2.out' }, at + 0.02);
+  });
+  tl.to('#a1, #a2', { opacity: 0, y: -22, duration: 0.45, stagger: 0.35, ease: 'power2.in' }, 5.5);
+  tl.fromTo('#b1, #b2', { opacity: 0, y: 26 }, { opacity: 1, y: 0, duration: 0.6, stagger: 0.35 }, 5.95);
+  tl.fromTo('#b1 .m, #b2 .m', { '--m': 0 }, { '--m': 1, duration: 0.45, stagger: 0.18 }, 6.5);
+  tl.to('#kinds', { opacity: 0, y: -20, duration: 0.35, ease: 'power2.in' }, 7).fromTo('#fixed', { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.5 }, 7.35);
+  tl.to('#n4', { opacity: 0, y: -26, duration: 0.25, ease: 'power2.in' }, 7.1).fromTo('#z', { opacity: 0, y: 30, scale: 0.8 }, { opacity: 1, y: 0, scale: 1, duration: 0.5, ease: 'back.out(1.8)' }, 7.35);
+  tl.to('#root > *', { opacity: 0, duration: 0.35, ease: 'power1.in' }, 10.65);
+  done('reviewer');
+});
+</script></body></html>

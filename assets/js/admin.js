@@ -23,6 +23,13 @@ const ctaFields = [
   { key: 'href', label: 'Link', type: 'url', hint: 'A page like /contact or a full URL. Leave empty to use the active CV (Resume / CV page).' }
 ];
 
+// Showcase stop on the home page, shared by projects and AI skills.
+const demoFields = [
+  { key: 'video', label: 'Demo clip', type: 'url', hint: 'An .mp4 about 2:1, with a cover of the same name in .webp next to it, e.g. /assets/demo/finstar.mp4. An image link also works.' },
+  { key: 'caption', label: 'Line under the clip', type: 'i18n' },
+  { key: 'shape', label: '3D mark', type: 'text', hint: 'market, mic, voice, rewrite, review, network, helix or galaxy' }
+];
+
 const SECTIONS = {
   hero: {
     label: 'Hero', icon: 'home', sitePath: '/',
@@ -61,7 +68,7 @@ const SECTIONS = {
       {
         key: 'items', label: 'Projects', type: 'repeat', itemName: 'project',
         itemTitle: (item) => item.name,
-        blank: () => ({ name: '', url: '', badge: '', role: '', period: '', stack: [], postUrl: '', bullets: [{ en: '', vn: '' }] }),
+        blank: () => ({ name: '', url: '', badge: '', role: '', period: '', stack: [], postUrl: '', liveUrl: '', shape: '', video: '', caption: { en: '', vn: '' }, bullets: [{ en: '', vn: '' }] }),
         fields: [
           { key: 'name', label: 'Name', type: 'text', half: true },
           { key: 'badge', label: 'Badge', type: 'text', half: true, hint: 'e.g. Current. Leave empty for none.' },
@@ -69,8 +76,37 @@ const SECTIONS = {
           { key: 'period', label: 'Period', type: 'text', half: true },
           { key: 'url', label: 'Repository / link', type: 'url' },
           { key: 'postUrl', label: 'Write-up', type: 'url', hint: 'A blog post, e.g. /blog/finstar. Leave empty for none.' },
+          { key: 'liveUrl', label: 'Live site', type: 'url', hint: 'Shows a “Try it live” button. Leave empty for none.' },
+          ...demoFields,
           { key: 'stack', label: 'Stack', type: 'list', hint: 'Comma-separated, e.g. Python, FastAPI' },
           { key: 'bullets', label: 'Highlights', type: 'repeat', itemName: 'highlight', of: { type: 'i18n-area' }, blank: () => ({ en: '', vn: '' }), itemTitle: (item, index) => `Highlight ${index + 1}` }
+        ]
+      }
+    ]
+  },
+  tools: {
+    label: 'AI skills (my own)', icon: 'psychology', sitePath: '/',
+    fields: [
+      { key: 'title', label: 'Group title', type: 'i18n' },
+      {
+        key: 'install', label: 'How to install', type: 'repeat', itemName: 'tool',
+        itemTitle: (item) => item.name,
+        blank: () => ({ name: '', hint: { en: '', vn: '' }, commands: [] }),
+        fields: [
+          { key: 'name', label: 'Tool', type: 'text' },
+          { key: 'hint', label: 'Hint', type: 'i18n' },
+          { key: 'commands', label: 'Commands', type: 'list', hint: 'Comma-separated, in the order to run them' }
+        ]
+      },
+      {
+        key: 'items', label: 'Skills', type: 'repeat', itemName: 'skill',
+        itemTitle: (item) => item.name,
+        blank: () => ({ name: '', url: '', summary: { en: '', vn: '' }, shape: '', video: '', caption: { en: '', vn: '' } }),
+        fields: [
+          { key: 'name', label: 'Name', type: 'text' },
+          { key: 'url', label: 'Repository', type: 'url' },
+          { key: 'summary', label: 'What it does', type: 'i18n-area' },
+          ...demoFields
         ]
       }
     ]
@@ -93,7 +129,7 @@ const SECTIONS = {
     ]
   },
   skills: {
-    label: 'Skills', icon: 'psychology', sitePath: '/skill',
+    label: 'Technical skills', icon: 'psychology', sitePath: '/skill',
     fields: [
       { key: 'title', label: 'Section title', type: 'i18n' },
       {

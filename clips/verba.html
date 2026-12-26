@@ -1,0 +1,31 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><link rel="stylesheet" href="common.css"><script src="assets/gsap.min.js"></script><script src="common.js"></script><style>
+#file { height: 250px; padding-top: 18px; font-size: 62px; white-space: nowrap; } #file .sub { font-size: 48px; } #bar { height: 34px; margin-top: 18px; border-radius: 17px; background: #dbe5ea; overflow: hidden; } #bar i { display: block; height: 100%; border-radius: 17px; background: #1fa59a; transform-origin: 0 50%; }
+#up { position: absolute; left: 22px; right: 22px; top: 304px; height: 140px; border-radius: 24px; background: #1c8f97; color: #fff; display: grid; place-items: center; font-size: 64px; }
+.line { height: 202px; margin-bottom: 20px; display: grid; grid-template-columns: 170px 1fr; align-items: center; font-size: 56px; } .line .teal { font-size: 48px; }
+.play { position: absolute; left: -3px; top: -3px; bottom: -3px; width: 14px; border-radius: 24px 0 0 24px; background: #1fa59a; opacity: 0; }
+#gist { height: 196px; display: flex; align-items: center; font-size: 56px; }
+.tile { position: absolute; top: 238px; width: 546px; height: 208px; display: flex; align-items: center; gap: 22px; font-size: 50px; white-space: nowrap; } .tile b { font-size: 150px; line-height: 1; font-weight: 800; color: #0f9d88; min-width: 176px; }
+.out { height: 202px; margin-bottom: 20px; display: flex; flex-direction: column; justify-content: center; font-size: 58px; white-space: nowrap; } .out span { font-size: 46px; } .out.d { background: #ecfaf5; border-color: #bfe8d8; } .out.t { background: #fffbe8; border-color: #efe2ac; } .out.t span { color: #9a7400; }
+</style></head><body><div id="root" data-composition-id="verba" data-start="0" data-duration="13" data-width="1200" data-height="600">
+<div class="step" id="step1"><i>1</i>Upload a recording</div>
+<div class="view app" id="view1"><div class="card" id="file">Kỹ năng tổ chức cuộc họp<br><span class="sub">19.7 MB, audio</span><div id="bar"><i></i></div></div><div id="up">Tải lên</div></div>
+<div class="step" id="step2"><i>2</i>Get the transcript</div>
+<div class="view app" id="view2"><div class="card line"><i class="play"></i><span class="teal">00:00</span><span class="say">tất cả các cuộc họp đều có một điểm rất giống nhau</span></div><div class="card line"><i class="play"></i><span class="teal">00:31</span><span class="say">cần làm rõ lý do bởi vì họp thì bao giờ nó bao gồm</span></div></div>
+<div class="step" id="step3"><i>3</i>AI writes the summary</div>
+<div class="view app" id="view3"><div class="card" id="gist"><span>Tầm quan trọng của việc tổ chức cuộc họp có mục đích rõ ràng</span></div><div class="card tile" style="left:22px"><b data-n="15">15</b>quyết định</div><div class="card tile" style="left:592px"><b data-n="20">20</b>đầu việc</div></div>
+<div class="step" id="step4"><i>4</i>Decisions and tasks, ready</div>
+<div class="view app" id="view4"><div class="card out d"><span class="teal">Quyết định</span>Mọi việc cần làm phải rõ ràng</div><div class="card out t"><span>Đầu việc</span>Chọn thời điểm họp tối ưu</div></div>
+</div><script>
+// Words (some shortened) and numbers come from one real meeting processed by the app; the screens are redrawn so they can be read in a small frame.
+document.querySelectorAll('.say').forEach((s) => { s.innerHTML = s.textContent.split(' ').map((w) => `<span class="w" style="display:inline-block">${w}</span>`).join(' '); });
+document.fonts.load('700 60px Nunito', 'a đ ư ế').then(() => {
+  step(1, 0, 3.2); step(2, 3.2, 6.6); step(3, 6.6, 9.8); step(4, 9.8, 13);
+  tl.fromTo('#up', { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 0.5 }, 0.5).to('#up', { scale: 0.96, duration: 0.14, yoyo: true, repeat: 1 }, 1.2).fromTo('#bar i', { scaleX: 0 }, { scaleX: 1, duration: 1.2, ease: 'power2.inOut' }, 1.4);
+  tl.fromTo('.w', { opacity: 0.12 }, { opacity: 1, duration: 0.25, stagger: 0.085, ease: 'none' }, 3.8);
+  tl.fromTo('#view2 .play', { opacity: 0 }, { opacity: 1, duration: 0.2, stagger: 1.02 }, 3.8);
+  tl.fromTo('#gist', { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 0.55 }, 7).fromTo('.tile', { opacity: 0, y: 40 }, { opacity: 1, y: 0, duration: 0.55, stagger: 0.18 }, 7.4);
+  document.querySelectorAll('.tile b').forEach((b, i) => { const v = { n: 0 }; tl.fromTo(v, { n: 0 }, { n: +b.dataset.n, duration: 1, ease: 'power2.out', onUpdate: () => { b.textContent = Math.round(v.n); } }, 7.5 + i * 0.18); });
+  tl.fromTo('.out', { opacity: 0, x: 70 }, { opacity: 1, x: 0, duration: 0.6, stagger: 0.35 }, 10.2);
+  done('verba');
+});
+</script></body></html>

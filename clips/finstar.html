@@ -1,0 +1,35 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><link rel="stylesheet" href="common.css"><script src="assets/gsap.min.js"></script><script src="common.js"></script><style>
+.view { background: linear-gradient(150deg, #123a55, #12243c); padding: 0 36px; }
+.row { position: relative; display: grid; align-items: center; font-weight: 700; }
+#view1 .row { grid-template-columns: 270px 1fr 200px; height: 112px; font-size: 56px; } #view1 b { text-align: right; font-size: 60px; }
+.bar { height: 36px; border-radius: 15px; background: #ffffff1c; overflow: hidden; } .bar i { display: block; height: 100%; border-radius: 15px; transform-origin: 0 50%; }
+.tag { height: 120px; display: flex; align-items: center; justify-content: space-between; font-size: 70px; font-weight: 800; } .tag span { padding: 4px 26px; border-radius: 99px; background: #2ed6a326; color: #3fe0ae; font-size: 52px; }
+#view2 .row { grid-template-columns: 54px 1fr 150px; height: 146px; font-size: 54px; white-space: nowrap; border-bottom: 2px solid #ffffff1c; } #view2 .row:last-child { border: 0; } #view2 b { text-align: right; font-size: 72px; color: #3fe0ae; }
+.up { width: 0; border: 15px solid transparent; border-bottom: 26px solid #3fe0ae; border-top: 0; }
+#view3 .row { grid-template-columns: 210px 1fr 1fr 70px; height: 78px; font-size: 56px; line-height: 1; border-bottom: 2px solid #ffffff1c; } #view3 .row:last-child { border: 0; } #view3 .h { color: #a9bccd; font-size: 46px; }
+.g { color: #3fe0ae; } .r { color: #ff8189; } .y { color: #f3cf57; } svg { width: 58px; height: 58px; }
+</style></head><body><div id="root" data-composition-id="finstar" data-start="0" data-duration="13" data-width="1200" data-height="600">
+<div class="step" id="step1"><i>1</i>Forecast the next 5 sessions</div>
+<div class="view" id="view1"><div class="tag">FPT<span>Stronger than the market</span></div>
+  <div class="row">Stronger<div class="bar"><i style="background:#2ed6a3;width:45.7%"></i></div><b data-n="45.7">45.7%</b></div>
+  <div class="row">Same<div class="bar"><i style="background:#f3cf57;width:26.9%"></i></div><b data-n="26.9">26.9%</b></div>
+  <div class="row">Weaker<div class="bar"><i style="background:#ff6b76;width:27.4%"></i></div><b data-n="27.4">27.4%</b></div></div>
+<div class="step" id="step2"><i>2</i>Show what drove it</div>
+<div class="view" id="view2" style="padding-top:16px"><div class="row"><span class="up"></span>Return over 5 sessions<b>12%</b></div><div class="row"><span class="up"></span>Strength vs market, 20 sessions<b>9%</b></div><div class="row"><span class="up"></span>Buy/sell imbalance, 5 sessions<b>6%</b></div></div>
+<div class="step" id="step3"><i>3</i>Check it against the real result</div>
+<div class="view" id="view3"><div class="row h">Stock<span>Forecast</span><span>Real result</span></div></div>
+</div><script>
+// All numbers come from the app's own screens (assets/blog/finstar-app-forecast.webp and -benchmark.webp, first five rows).
+const yes = '<svg viewBox="0 0 24 24" fill="none" stroke="#3fe0ae" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 13l5 5L20 6"/></svg>', no = '<svg viewBox="0 0 24 24" fill="none" stroke="#ff8189" stroke-width="3.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>';
+document.getElementById('view3').insertAdjacentHTML('beforeend', [['ACB', 'g', 'Up', 'g', '+1.74%', 1], ['BID', 'r', 'Down', 'r', '-1.37%', 1], ['BVH', 'r', 'Down', 'r', '-5.22%', 1], ['CII', 'r', 'Down', 'y', '-1.12%', 0], ['CTG', 'g', 'Up', 'r', '-1.46%', 0]].map(([s, a, f, b, real, ok]) => `<div class="row v">${s}<span class="${a}">${f}</span><span class="${b}">${real}</span>${ok ? yes : no}</div>`).join(''));
+document.fonts.load('700 40px Nunito').then(() => {
+  step(1, 0, 4.4); step(2, 4.4, 7.8); step(3, 7.8, 13);
+  tl.fromTo('#view1 .bar i', { scaleX: 0 }, { scaleX: 1, duration: 1.3, stagger: 0.18, ease: 'power3.inOut' }, 0.6);
+  document.querySelectorAll('#view1 b').forEach((b, i) => { const v = { n: 0 }; tl.fromTo(v, { n: 0 }, { n: +b.dataset.n, duration: 1.3, ease: 'power3.inOut', onUpdate: () => { b.textContent = `${v.n.toFixed(1)}%`; } }, 0.6 + i * 0.18); });
+  tl.fromTo('.tag span', { opacity: 0, scale: 0.85 }, { opacity: 1, scale: 1, duration: 0.5, ease: 'back.out(1.6)' }, 2.2);
+  tl.fromTo('#view2 .row', { opacity: 0, x: 60 }, { opacity: 1, x: 0, duration: 0.6, stagger: 0.28 }, 4.8);
+  tl.fromTo('#view3 .v', { opacity: 0, x: 60 }, { opacity: 1, x: 0, duration: 0.5, stagger: 0.16 }, 8.2);
+  tl.fromTo('#view3 .v svg', { opacity: 0, scale: 0.3 }, { opacity: 1, scale: 1, duration: 0.45, stagger: 0.28, ease: 'back.out(2)' }, 9.5);
+  done('finstar');
+});
+</script></body></html>

@@ -28,8 +28,8 @@ export const SITE_DEFAULTS = {
         period: 'Jul 2025 – Dec 2025',
         place: 'Remote, Part-time',
         description: {
-          en: 'Developed sales and internal chatbots, including MOS course-consultation agents, using n8n, LangGraph, and RAG. Migrated 10+ n8n workflows (payments, customer care) to Python services with about 20 APIs in two weeks. Built backend pipelines for file upload, data processing, PostgreSQL/ScyllaDB queries, and context-aware responses.',
-          vn: 'Phát triển chatbot bán hàng và nội bộ, gồm agent tư vấn khóa học MOS, bằng n8n, LangGraph và RAG. Chuyển hơn 10 workflow n8n (thanh toán, chăm sóc khách hàng) sang dịch vụ Python với khoảng 20 API trong hai tuần. Xây pipeline backend cho tải tệp, xử lý dữ liệu, truy vấn PostgreSQL/ScyllaDB và phản hồi theo ngữ cảnh.'
+          en: 'Sales and internal chatbots with RAG and LangGraph\n10+ n8n workflows moved to Python in two weeks, about 20 APIs\nBackend for file upload, data processing and database queries',
+          vn: 'Chatbot bán hàng và nội bộ bằng RAG, LangGraph\nChuyển hơn 10 workflow n8n sang Python trong hai tuần, khoảng 20 API\nBackend tải tệp, xử lý dữ liệu và truy vấn database'
         }
       },
       {
@@ -38,8 +38,8 @@ export const SITE_DEFAULTS = {
         period: 'Aug 2025 – Dec 2025',
         place: 'Hanoi, Vietnam',
         description: {
-          en: 'Built machine-learning and deep-learning prediction models, including house-price-per-square-meter forecasting. Developed internal business chatbots, including a rule-based assistant for company policies and regulations. Automated CV screening with n8n, receiving, classifying, and storing about 30 candidate CVs per day by job position.',
-          vn: 'Xây các mô hình dự đoán học máy và học sâu, gồm dự báo giá nhà theo mét vuông. Phát triển chatbot nội bộ, gồm trợ lý dựa trên luật cho chính sách và quy định công ty. Tự động hóa sàng lọc CV bằng n8n: nhận, phân loại và lưu khoảng 30 CV ứng viên mỗi ngày theo vị trí.'
+          en: 'Models that predict house prices per square metre\nChatbot that answers questions about company policy\nAutomatic CV screening, about 30 CVs a day',
+          vn: 'Mô hình dự đoán giá nhà theo mét vuông\nChatbot trả lời về chính sách công ty\nTự động sàng lọc CV, khoảng 30 CV mỗi ngày'
         }
       },
       {
@@ -48,8 +48,8 @@ export const SITE_DEFAULTS = {
         period: 'Sep 2025 – Oct 2025',
         place: 'Remote, Freelance',
         description: {
-          en: 'Annotated parking spaces in Korean image datasets, bounding boxes with LiDAR data, ensuring high accuracy.',
-          vn: 'Chú thích bãi đậu xe trong tập dữ liệu hình ảnh Hàn Quốc, vẽ bounding box với dữ liệu LiDAR, đảm bảo độ chính xác cao.'
+          en: 'Labelled parking spaces in Korean image datasets\nDrew bounding boxes with LiDAR data',
+          vn: 'Gắn nhãn chỗ đậu xe trong bộ ảnh Hàn Quốc\nVẽ bounding box với dữ liệu LiDAR'
         }
       }
     ]
@@ -61,6 +61,10 @@ export const SITE_DEFAULTS = {
         name: 'FinSTAR',
         url: 'https://github.com/Lilkremxxxx/Finstar',
         postUrl: '/blog/finstar',
+        liveUrl: '',
+        shape: 'market',
+        video: '/assets/demo/finstar.mp4',
+        caption: { en: 'Real numbers from the FinSTAR web app, redrawn larger', vn: 'Số liệu thật từ web FinSTAR, vẽ lại cho to' },
         badge: '',
         role: 'Tech Lead / AI Engineer',
         period: 'Sep 2026 – Dec 2026',
@@ -77,6 +81,10 @@ export const SITE_DEFAULTS = {
         name: 'Invera',
         url: 'https://github.com/Lilkremxxxx/Invera-AI_Interview_Practice_Platform',
         postUrl: '',
+        liveUrl: 'https://invera.pp.ua',
+        shape: 'mic',
+        video: '/assets/demo/invera.mp4',
+        caption: { en: 'Real session from the app, redrawn larger', vn: 'Phiên dùng thật trong ứng dụng, vẽ lại cho to' },
         badge: '',
         role: 'Tech Lead / AI Engineer',
         period: 'Jan 2026 – Jun 2026',
@@ -92,6 +100,10 @@ export const SITE_DEFAULTS = {
         name: 'Verba',
         url: 'https://github.com/Lilkremxxxx/Verba-AI-Meeting-Recognition',
         postUrl: '',
+        liveUrl: '',
+        shape: 'voice',
+        video: '/assets/demo/verba.mp4',
+        caption: { en: 'Real session from the app, redrawn larger', vn: 'Phiên dùng thật trong ứng dụng, vẽ lại cho to' },
         badge: '',
         role: 'AI Engineer',
         period: 'Jan 2026 – Apr 2026',
@@ -101,6 +113,33 @@ export const SITE_DEFAULTS = {
           { en: 'Integrated PhoWhisper/faster-whisper for speech-to-text, stored in PostgreSQL.', vn: 'Tích hợp PhoWhisper/faster-whisper để chuyển đổi giọng nói thành văn bản, lưu trữ trong PostgreSQL.' },
           { en: 'Speech is summarized via Gemini API into summary, decisions, tasks, and deadlines.', vn: 'Giọng nói được tóm tắt qua Gemini API thành tóm tắt, quyết định, công việc và thời hạn.' }
         ]
+      }
+    ]
+  },
+  // AI skills made by the owner (repo Bang-Skills). Not the same thing as `skills`, the technical skill list.
+  tools: {
+    title: { en: 'AI skills', vn: 'Skill cho AI' },
+    install: [
+      { name: 'Codex', hint: { en: 'Run these in a terminal, then open a new Codex session.', vn: 'Chạy lần lượt trong terminal, rồi mở phiên Codex mới.' }, commands: ['codex plugin marketplace add Lilkremxxxx/Bang-Skills', 'codex plugin add bang-skills@bang-skills'] },
+      { name: 'Antigravity', hint: { en: 'Run this in a terminal (Antigravity CLI), then open a new session.', vn: 'Chạy trong terminal (Antigravity CLI), rồi mở phiên mới.' }, commands: ['agy plugin install https://github.com/Lilkremxxxx/Bang-Skills'] },
+      { name: 'Claude', hint: { en: 'Send these to Claude Code one at a time, then open a new session.', vn: 'Gửi từng dòng cho Claude Code, rồi mở phiên mới.' }, commands: ['/plugin marketplace add Lilkremxxxx/Bang-Skills', '/plugin install bang-skills@bang-skills'] }
+    ],
+    items: [
+      {
+        name: 'Bang-Humanizer',
+        url: 'https://github.com/Lilkremxxxx/Bang-Skills/tree/main/skills/bang-humanizer',
+        summary: { en: 'Rewrites AI-sounding text so it reads naturally, in English or Vietnamese. Numbers, names and quotes stay as they are.', vn: 'Viết lại văn bản có giọng AI cho tự nhiên, tiếng Anh hoặc tiếng Việt. Số liệu, tên và trích dẫn giữ nguyên.' },
+        shape: 'rewrite',
+        video: '/assets/demo/humanizer.mp4',
+        caption: { en: 'The worked example from the skill', vn: 'Ví dụ mẫu có sẵn trong skill' }
+      },
+      {
+        name: 'Bang-Reviewer-Report',
+        url: 'https://github.com/Lilkremxxxx/Bang-Skills/tree/main/skills/bang-reviewer-report',
+        summary: { en: 'Checks, scores and corrects theses, reports and paper drafts written in LaTeX, Word or Markdown.', vn: 'Soát, chấm điểm và sửa luận văn, báo cáo, bản thảo paper viết bằng LaTeX, Word hoặc Markdown.' },
+        shape: 'review',
+        video: '/assets/demo/reviewer.mp4',
+        caption: { en: 'Sample draft; both issue counts come from its check script', vn: 'Bản nháp mẫu; số lỗi trước và sau đều do script soát lỗi đếm' }
       }
     ]
   },
@@ -176,25 +215,31 @@ export const SECTION_KEYS = Object.keys(SITE_DEFAULTS);
 // Interface strings (not admin-editable).
 export const UI = {
   en: {
-    nav_about: 'About', nav_work: 'Work', nav_skills: 'Skills', nav_education: 'Education', nav_blog: 'Blog', nav_contact: 'Contact',
+    nav_about: 'About', nav_work: 'Work', nav_projects: 'Projects', nav_skills: 'Skills', nav_education: 'Education', nav_blog: 'Blog', nav_search: 'Search', close: 'Close',
+    products: 'Products', try_live: 'Try it live', details: 'Full details', copy: 'Copy', install_with: 'Install it in', next_title: 'Where to next?',
+    search_placeholder: 'Search projects, skills, posts…', search_empty: 'Nothing matches that. Try a shorter word.', search_failed: 'Search could not load. Check the connection and try again.', search_loading: 'Loading search…',
+    kind_product: 'Product', kind_tool: 'AI skill', kind_post: 'Post', kind_paper: 'Paper', kind_job: 'Experience', kind_skill: 'Technical skill', kind_education: 'Education', kind_contact: 'Contact',
     resume: 'Resume', lang_switch: 'Tiếng Việt', lang_short: 'VN',
     view_repo: 'View on GitHub', read_post: 'Read the write-up', experience: 'Experience',
     writing: 'Latest writing', all_posts: 'All posts', blog_title: 'Writing', blog_intro: 'Paper-style notes on the models I build: method, evidence, and what I would change next.',
     min_read: 'min read', back_to_blog: 'All posts', next_post: 'Next', contents: 'Contents',
     loading_posts: 'Loading posts…', posts_failed: 'Posts could not be loaded right now.', retry: 'Try again', no_posts: 'No posts published yet.',
     post_failed: 'This article could not be loaded.', not_found: 'This article does not exist or is not published.',
-    copy_email: 'Copy email', copied: 'Copied', email: 'Email', phone: 'Phone', certificates: 'Certificates', open: 'Open',
+    copied: 'Copied', email: 'Email', phone: 'Phone', certificates: 'Certificates', open: 'Open',
     footer_rights: 'AI Engineer portfolio', skip: 'Skip to content', menu: 'Menu', now: 'Now', based: 'Based in'
   },
   vn: {
-    nav_about: 'Giới thiệu', nav_work: 'Dự án', nav_skills: 'Kỹ năng', nav_education: 'Học vấn', nav_blog: 'Blog', nav_contact: 'Liên hệ',
+    nav_about: 'Giới thiệu', nav_work: 'Sản phẩm', nav_projects: 'Dự án', nav_skills: 'Kỹ năng', nav_education: 'Học vấn', nav_blog: 'Blog', nav_search: 'Tìm kiếm', close: 'Đóng',
+    products: 'Sản phẩm', try_live: 'Dùng thử', details: 'Xem chi tiết', copy: 'Chép', install_with: 'Cài vào', next_title: 'Đi đâu tiếp?',
+    search_placeholder: 'Tìm dự án, skill, bài viết…', search_empty: 'Không có kết quả. Thử từ ngắn hơn xem.', search_failed: 'Chưa tải được phần tìm kiếm. Kiểm tra mạng rồi thử lại.', search_loading: 'Đang tải phần tìm kiếm…',
+    kind_product: 'Sản phẩm', kind_tool: 'Skill cho AI', kind_post: 'Bài viết', kind_paper: 'Bài báo', kind_job: 'Kinh nghiệm', kind_skill: 'Kỹ năng', kind_education: 'Học vấn', kind_contact: 'Liên hệ',
     resume: 'Hồ sơ', lang_switch: 'English', lang_short: 'EN',
     view_repo: 'Xem trên GitHub', read_post: 'Đọc bài viết', experience: 'Kinh nghiệm',
     writing: 'Bài viết mới', all_posts: 'Tất cả bài viết', blog_title: 'Bài viết', blog_intro: 'Ghi chép kiểu paper về các mô hình tôi xây dựng: phương pháp, kết quả và điều sẽ cải thiện tiếp.',
     min_read: 'phút đọc', back_to_blog: 'Tất cả bài viết', next_post: 'Tiếp', contents: 'Mục lục',
     loading_posts: 'Đang tải bài viết…', posts_failed: 'Chưa tải được bài viết.', retry: 'Thử lại', no_posts: 'Chưa có bài viết nào.',
     post_failed: 'Không tải được bài viết này.', not_found: 'Bài viết không tồn tại hoặc chưa được xuất bản.',
-    copy_email: 'Sao chép email', copied: 'Đã sao chép', email: 'Email', phone: 'Điện thoại', certificates: 'Chứng chỉ', open: 'Mở',
+    copied: 'Đã sao chép', email: 'Email', phone: 'Điện thoại', certificates: 'Chứng chỉ', open: 'Mở',
     footer_rights: 'Portfolio AI Engineer', skip: 'Bỏ qua tới nội dung', menu: 'Menu', now: 'Hiện tại', based: 'Nơi ở'
   }
 };
@@ -213,5 +258,10 @@ export function mergeSections(saved = {}) {
     const stored = saved[key]?.data;
     merged[key] = stored && typeof stored === 'object' ? { ...SITE_DEFAULTS[key], ...stored } : SITE_DEFAULTS[key];
   }
+  // A project saved before the showcase fields existed (shape, video, …) takes them from the default of the same name.
+  merged.projects = {
+    ...merged.projects,
+    items: (merged.projects.items || []).map((item) => ({ ...SITE_DEFAULTS.projects.items.find((base) => base.name === item.name), ...item }))
+  };
   return merged;
 }
