@@ -10,7 +10,6 @@ const motion = Boolean(gsap) && root.classList.contains('motion-ok');
 if (!motion) root.classList.remove('motion-ok');
 root.classList.add('motion-armed');
 
-const SITE_TIMEOUT_MS = 900;
 const SECTION_ROUTES = { '/about': 'about', '/project': 'project', '/papers': 'papers', '/skill': 'skill', '/education': 'education' };
 const SITE_TITLE = 'Nguyen Nhat Bang — AI Engineer';
 
@@ -131,12 +130,26 @@ function stopHtml(item) {
     </article>`;
 }
 
-function renderShowcase() {
-  const { hero, social, tools } = state.content;
-  const items = showcaseItems();
-  // The CV button follows the active CV unless the admin gave it another link (the old repo path counts as "CV").
+// Drawing the same markup again would restart clips and reveals, so it is skipped. Returns whether it drew.
+const drawn = {};
+function draw(id, html) {
+  if (drawn[id] === html) return false;
+  drawn[id] = html;
+  document.getElementById(id).innerHTML = html;
+  return true;
+}
+
+// The CV button follows the active CV unless the admin gave it another link (the old repo path counts as "CV").
+function primaryCtaHtml() {
+  const { hero, social } = state.content;
   const customHref = hero.primaryCta?.href;
   const primaryHref = !customHref || customHref === '/Nguyen_Nhat_Bang_AI_Engineer.pdf' ? social.cvUrl : customHref;
+  return anchor(primaryHref, 'btn btn--primary', `<span class="icon" aria-hidden="true">download</span>${esc(t(hero.primaryCta?.label))}`);
+}
+
+function renderShowcase() {
+  const { hero, tools } = state.content;
+  const items = showcaseItems();
   const links = (skill, title) => {
     const list = items.filter((item) => Boolean(item.skill) === skill);
     return list.length ? `<div class="index${skill ? ' index--skill' : ''}"><h2 class="index__title">${esc(title)}</h2><ul>${list.map((item) => `<li><a class="nav-link" href="/#${attr(item.id)}">${esc(item.name)}</a></li>`).join('')}</ul></div>` : '';
@@ -144,7 +157,7 @@ function renderShowcase() {
   const section = $('#showcase');
   section.classList.toggle('tunnel--flat', isFlat());
   section.style.setProperty('--stops', items.length + 2);
-  section.innerHTML = `
+  const fresh = draw('showcase', `
     <div class="tunnel__screen">
       <div class="stop stop--open" id="hero">
         <p class="hero__status" data-hero><span class="status-dot" aria-hidden="true"></span>${esc(t(hero.status))}</p>
@@ -152,7 +165,7 @@ function renderShowcase() {
         <p class="hero__role" data-hero>${esc(t(hero.role))}</p>
         <p class="hero__claim" data-hero>${esc(t(hero.claim))}</p>
         <div class="hero__actions" data-hero>
-          ${anchor(primaryHref, 'btn btn--primary', `<span class="icon" aria-hidden="true">download</span>${esc(t(hero.primaryCta?.label))}`)}
+          <span></span>
           ${anchor(hero.secondaryCta?.href || '/contact', 'btn', `${esc(t(hero.secondaryCta?.label))}<span class="icon" aria-hidden="true">arrow_forward</span>`)}
         </div>
         <nav class="indexes" data-hero aria-label="${attr(ui('nav_work'))}">${links(false, ui('products'))}${links(true, t(tools.title))}</nav>
@@ -163,12 +176,16 @@ function renderShowcase() {
         <div class="next">${[['/about', 'nav_about'], ['/project', 'nav_projects'], ['/skill', 'nav_skills'], ['/education', 'nav_education'], ['/blog', 'nav_blog']].map(([href, key]) => `<a class="nav-link" href="${href}">${esc(ui(key))}<span class="icon" aria-hidden="true">arrow_forward</span></a>`).join('')}</div>
       </nav>
     </div>
-    ${isFlat() ? '' : items.map((item, index) => `<span class="tunnel__anchor" id="${attr(item.id)}" style="--at:${index + 1}"></span>`).join('')}`;
+    ${isFlat() ? '' : items.map((item, index) => `<span class="tunnel__anchor" id="${attr(item.id)}" style="--at:${index + 1}"></span>`).join('')}`);
+  // The saved CV link nearly always differs from the default one, so it is set without drawing the rest again.
+  $('#hero .hero__actions').firstElementChild.outerHTML = primaryCtaHtml();
+  if (!fresh) return false;
   if (!isFlat() && state.route?.name === 'home') showcase.refresh();
   armSnap();
   // The tunnel holds one mark per item: rebuild it only when the list itself changed.
   const key = JSON.stringify(items.map((item) => [item.shape, item.skill]));
   if (state.tunnel && state.tunnelKey !== key) buildTunnel();
+  return true;
 }
 
 // Letting go between two stops would leave a half-faded panel, so the page glides on to the stop ahead.
@@ -205,11 +222,11 @@ function buildTunnel() {
 
 function renderAbout() {
   const about = state.content.about;
-  $('#about').innerHTML = `
+  return draw('about', `
     <div class="about">
       <div class="about__head" data-reveal="head">
         <img src="/mascot_transparent.png" alt="" width="64" height="64" loading="lazy">
-        <h2 class="section-title">${esc(t(about.title))}</h2>
+        <h1 class="section-title">${esc(t(about.title))}</h1>
         <p class="section-lead">${esc(t(about.intro))}</p>
       </div>
       <div class="lens" data-specular>
@@ -226,7 +243,7 @@ function renderAbout() {
             </li>`).join('')}
         </ol>
       </div>
-    </div>`;
+    </div>`);
 }
 
 function renderProjects() {
@@ -266,7 +283,7 @@ function renderPapers() {
   const papers = state.content.papers;
   const section = $('#papers');
   section.hidden = !(papers.items || []).length;
-  section.innerHTML = `
+  return draw('papers', `
     <h2 class="section-title" data-reveal="head">${esc(t(papers.title))}</h2>
     <ol class="papers">
       ${(papers.items || []).map((paper) => `
@@ -275,12 +292,12 @@ function renderPapers() {
           <h3>${paper.url ? anchor(paper.url, '', esc(paper.title)) : esc(paper.title)}</h3>
           <p>${esc(t(paper.note))}</p>
         </li>`).join('')}
-    </ol>`;
+    </ol>`);
 }
 
 function renderSkills() {
   const skills = state.content.skills;
-  $('#skill').innerHTML = `
+  return draw('skill', `
     <h2 class="section-title" data-reveal="head">${esc(t(skills.title))}</h2>
     <div class="skills lens">
       ${(skills.groups || []).map((group) => `
@@ -288,12 +305,12 @@ function renderSkills() {
           <h3>${esc(group.name)}</h3>
           <ul>${(group.items || []).map((item) => `<li class="chip">${esc(item)}</li>`).join('')}</ul>
         </div>`).join('')}
-    </div>`;
+    </div>`);
 }
 
 function renderEducation() {
   const education = state.content.education;
-  $('#education').innerHTML = `
+  return draw('education', `
     <h2 class="section-title" data-reveal="head">${esc(t(education.title))}</h2>
     <div class="education">
       <div class="panel lens" data-specular>
@@ -311,7 +328,7 @@ function renderEducation() {
             <li>${anchor(cert.url, '', `<span>${esc(cert.name)}</span><span class="icon" aria-hidden="true">north_east</span>`, { newTab: true })}</li>`).join('')}
         </ul>
       </div>
-    </div>`;
+    </div>`);
 }
 
 function renderFooter() {
@@ -347,15 +364,15 @@ function renderWriting() {
   const posts = orderedPosts().slice(0, 3);
   if (!posts.length) {
     section.hidden = true;
-    return;
+    return false;
   }
   section.hidden = false;
-  section.innerHTML = `
+  return draw('writing', `
     <div class="writing__head" data-reveal="head">
       <h2 class="section-title">${esc(ui('writing'))}</h2>
       <a class="btn nav-link" href="/blog">${esc(ui('all_posts'))}<span class="icon" aria-hidden="true">arrow_forward</span></a>
     </div>
-    ${postListHtml(posts)}`;
+    ${postListHtml(posts)}`);
 }
 
 function renderHome() {
@@ -603,7 +620,9 @@ async function swapView(nextName) {
   $('#site-footer').hidden = nextName === 'home';
   window.scrollTo(0, 0);
   if (motion) {
-    gsap.fromTo(next, { autoAlpha: 0, y: 16, filter: 'blur(6px)' }, { autoAlpha: 1, y: 0, filter: 'blur(0px)', duration: 0.5, ease: 'expo.out', clearProps: 'all' });
+    // The offset starts on the next frame, so the scroll to a section measures the page at rest.
+    gsap.set(next, { autoAlpha: 0 });
+    gsap.fromTo(next, { autoAlpha: 0, y: 16, filter: 'blur(6px)' }, { autoAlpha: 1, y: 0, filter: 'blur(0px)', duration: 0.5, ease: 'expo.out', clearProps: 'all', immediateRender: false });
   }
 }
 
@@ -747,8 +766,9 @@ const SECTION_FOCUS = {
   project: { x: 0, intensity: 0.9 },
   papers: { x: 0, intensity: 0.85 },
   skill: { x: 0, intensity: 0.9 },
-  education: { x: 0, intensity: 0.9 },
-  writing: { x: 0, intensity: 0.85 }
+  // Full cards leave free room only beside the title.
+  education: { x: 1.5, y: 1.95, intensity: 0.95, scale: 0.52 },
+  writing: { x: 0.9, y: 1.95, intensity: 0.9, scale: 0.5 }
 };
 
 // On phones the field runs right behind the text, so it is dimmed.
@@ -808,7 +828,8 @@ function updateSceneFromScroll() {
   const a = SECTION_FOCUS[current.id] || SECTION_FOCUS.about;
   const b = SECTION_FOCUS[next.id] || a;
   const from = homeIntensity(current.id);
-  scene.setFocus({ x: a.x + (b.x - a.x) * t, intensity: from + (homeIntensity(next.id) - from) * t });
+  const blend = (key, base) => (a[key] ?? base) + ((b[key] ?? base) - (a[key] ?? base)) * t;
+  scene.setFocus({ x: blend('x', 0), y: blend('y', 0), scale: blend('scale', 1), intensity: from + (homeIntensity(next.id) - from) * t });
 }
 
 let scrollFrame = 0;
@@ -864,28 +885,28 @@ function playHeroIntro() {
     root.classList.add('hero-done');
     return;
   }
-  // Every line of the opening uses the move of the name: up from behind an edge, one after another.
+  // Every line of the opening uses the move of the name: up from behind an edge, each a short step after the last.
   const items = $$('#hero [data-hero]');
   const splits = [];
   if (window.SplitText) gsap.registerPlugin(window.SplitText);
-  const tl = gsap.timeline({ defaults: { ease: 'expo.out', duration: 1.2 }, onComplete: () => {
+  const tl = gsap.timeline({ defaults: { ease: 'expo.out', duration: 0.95 }, onComplete: () => {
     root.classList.add('hero-done');
     gsap.set(items, { clearProps: 'all' });
     splits.forEach((split) => split.revert());
   } });
   tl.fromTo('#site-nav', { y: -24, autoAlpha: 0 }, { y: 0, autoAlpha: 1 }, 0);
-  let at = 0.1;
+  let at = 0;
   items.forEach((item) => {
     if (window.SplitText && item.matches('.hero__name, .hero__role, .hero__claim')) {
       const isName = item.matches('.hero__name');
       const split = window.SplitText.create(item, { type: isName ? 'lines,words' : 'lines', mask: 'lines', linesClass: 'line' });
       splits.push(split);
       const moving = isName ? split.words : split.lines;
-      tl.set(item, { opacity: 1 }, 0).from(moving, { yPercent: 130, stagger: 0.07 }, at);
-      at += moving.length * 0.07;
+      tl.set(item, { opacity: 1 }, 0).from(moving, { yPercent: 130, stagger: 0.05 }, at);
+      at += moving.length * 0.05;
     } else {
       tl.fromTo(item, { y: 34, opacity: 0 }, { y: 0, opacity: 1 }, at);
-      at += 0.09;
+      at += 0.05;
     }
   });
   return tl;
@@ -902,7 +923,7 @@ const REVEALS = {
   about: (add, section) => {
     const timeline = $('.timeline', section);
     add($('.timeline__rail', section), { scaleY: 0, duration: 1.2, ease: 'expo.out' }, timeline);
-    add($$('.timeline__item', section), { x: -14, autoAlpha: 0, duration: 0.7, stagger: 0.09, ease: 'expo.out' }, timeline);
+    add($$('.timeline__item', section), { x: -14, opacity: 0, duration: 0.7, stagger: 0.09, ease: 'expo.out' }, timeline);
     // The light point runs from the first job to the last one with the scroll, a little behind it so it stays soft.
     const items = $$('.timeline__item', section);
     if (items.length < 2) return;
@@ -934,18 +955,18 @@ const REVEALS = {
     });
   },
   papers: (add, section) => {
-    add($$('.paper', section), { y: 36, autoAlpha: 0, duration: 0.8, stagger: 0.12, ease: 'expo.out' }, $('.papers', section));
+    add($$('.paper', section), { y: 36, opacity: 0, duration: 0.8, stagger: 0.12, ease: 'expo.out' }, $('.papers', section));
   },
   skill: (add, section) => {
     const panel = $('.skills', section);
-    add($$('.skill-row', section), { y: 20, autoAlpha: 0, duration: 0.6, stagger: 0.08, ease: 'expo.out' }, panel);
-    add($$('.chip', section), { scale: 0.9, autoAlpha: 0, duration: 0.4, stagger: 0.02, ease: 'back.out(2)' }, panel, 'top 75%');
+    add($$('.skill-row', section), { y: 20, opacity: 0, duration: 0.6, stagger: 0.08, ease: 'expo.out' }, panel);
+    add($$('.chip', section), { scale: 0.9, opacity: 0, duration: 0.4, stagger: 0.02, ease: 'back.out(2)' }, panel, 'top 75%');
   },
   education: (add, section) => {
-    add($$('.panel', section), { y: 36, autoAlpha: 0, duration: 0.8, stagger: 0.12, ease: 'expo.out' }, $('.education', section));
+    add($$('.panel', section), { y: 36, opacity: 0, duration: 0.8, stagger: 0.12, ease: 'expo.out' }, $('.education', section));
   },
   writing: (add, section) => {
-    add($$('.post-row', section), { y: 18, autoAlpha: 0, duration: 0.6, stagger: 0.06, ease: 'expo.out' }, $('.post-list', section));
+    add($$('.post-row', section), { y: 18, opacity: 0, duration: 0.6, stagger: 0.06, ease: 'expo.out' }, $('.post-list', section));
   }
 };
 
@@ -966,7 +987,7 @@ function setupReveals(ids = Object.keys(REVEALS)) {
         gsap.from(nodes, { ...vars, scrollTrigger: { trigger, start, once: true } });
       };
       const head = $('[data-reveal="head"]', section);
-      add(head, { y: 32, autoAlpha: 0, duration: 0.9, ease: 'expo.out' }, head);
+      add(head, { y: 32, opacity: 0, duration: 0.9, ease: 'expo.out' }, head);
       REVEALS[id](add, section);
     }, section);
   });
@@ -1054,6 +1075,12 @@ function bindEvents() {
     lens.style.setProperty('--mx', `${event.clientX - rect.left}px`);
     lens.style.setProperty('--my', `${event.clientY - rect.top}px`);
   }, { passive: true });
+
+  // Sections not scrolled to yet are only transparent, so the keyboard can reach their links: show them at once.
+  $('#view-about').addEventListener('focusin', (event) => {
+    const reveals = state.revealCtx[event.target.closest('section')?.id]?.getTweens() || [];
+    reveals.forEach((tween) => tween.vars.scrollTrigger?.once && tween.play());
+  });
 
   window.addEventListener('popstate', () => handleRoute());
   bindSearch();
@@ -1179,38 +1206,42 @@ async function loadSiteContent() {
   }
 }
 
+// The saved content came after the defaults were drawn.
+function applySiteContent(sections) {
+  state.content = mergeSections(sections);
+  const lines = () => $$('#hero [data-hero]').map((el) => ({ el, text: el.textContent, top: el.getBoundingClientRect().top }));
+  const before = lines();
+  // New words fade in and the lines around them slide to their new place.
+  if (renderShowcase() && root.classList.contains('hero-done') && !isFlat() && state.route?.name === 'home') {
+    lines().forEach(({ el, text, top }, index) => gsap.from(el, { y: before[index].top - top, opacity: Number(text === before[index].text), duration: 0.6, ease: 'expo.out', clearProps: 'all' }));
+  }
+  renderFooter();
+  const renders = { about: renderAbout, project: renderProjects, papers: renderPapers, skill: renderSkills, education: renderEducation, writing: () => Boolean(state.posts) && renderWriting() };
+  setupReveals(Object.keys(renders).filter((id) => renders[id]() !== false));
+}
+
 async function boot() {
   restoreSpaRedirect();
   applyUiStrings();
   renderHome();
   bindEvents();
   observeSections();
+  let intro;
+  loadSiteContent().then(async (sections) => {
+    if (!sections) return;
+    // Text that is moving is never replaced: an answer that comes during the opening waits for its end.
+    if (intro) await intro;
+    applySiteContent(sections);
+  });
   await handleRoute({ initial: true });
 
-  const sitePromise = loadSiteContent();
-  const early = await Promise.race([sitePromise, new Promise((resolve) => setTimeout(() => resolve(undefined), SITE_TIMEOUT_MS))]);
-  if (early) {
-    state.content = mergeSections(early);
-    renderHome();
-  }
-  // SplitText measures lines, so wait (briefly) for the display font.
-  await Promise.race([document.fonts?.ready, new Promise((resolve) => setTimeout(resolve, 600))]);
-  const intro = playHeroIntro();
-  setupReveals();
+  // SplitText measures lines, and letters must not change shape while they move, so wait for the display font.
+  await Promise.race([document.fonts?.ready, new Promise((resolve) => setTimeout(resolve, 1500))]);
+  intro = playHeroIntro();
+  if (state.route?.name === 'about') window.ScrollTrigger?.refresh();
   // Building the 3D scene blocks the page for a moment, so it waits until the text has come to rest.
-  if (intro) intro.call(startSceneWhenIdle, null, 1.5);
+  if (intro) intro.call(startSceneWhenIdle);
   else startSceneWhenIdle();
-
-  if (early === undefined) {
-    sitePromise.then(async (sections) => {
-      if (!sections) return;
-      await intro?.then();
-      state.content = mergeSections(sections);
-      renderHome();
-      setupReveals();
-      window.ScrollTrigger?.refresh();
-    });
-  }
 
   fetchPosts().then(() => {
     renderWriting();

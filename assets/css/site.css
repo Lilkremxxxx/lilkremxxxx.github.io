@@ -291,6 +291,12 @@ main {
   font-size: clamp(1.02rem, 0.98rem + 0.2vw, 1.15rem);
 }
 
+/* The point cloud runs right behind these cards. Their glass dims and softens it, so it can stay bright around them. */
+#view-about .lens {
+  --glass-tone: saturate(185%) brightness(0.5);
+  --glass-blur: 16px;
+}
+
 /* ---------- Home: the tunnel ---------- */
 .tunnel {
   position: relative;
@@ -605,6 +611,11 @@ main {
 #hero .line-mask {
   padding-block: 0.12em;
   margin-block: -0.12em;
+}
+
+/* Margins between two lines collapse into one, so the second line takes back the room of both. */
+#hero .line-mask + .line-mask {
+  margin-top: -0.24em;
 }
 
 .hero__role {
@@ -1624,6 +1635,11 @@ main {
     position: static;
   }
 
+  /* This page opens at the very top, so its first line has to clear the fixed bar by itself. */
+  #about {
+    padding-top: 96px;
+  }
+
   .post-row a {
     grid-template-columns: 84px minmax(0, 1fr);
     column-gap: 1rem;
@@ -1744,10 +1760,16 @@ main {
     text-shadow: none;
   }
 
-  .lens:not(.site-nav):not(.dock) {
+  /* Project cards pile up and stay solid, or the text of one shows through the next. */
+  .lens:not(.site-nav):not(.dock):not(.project) {
     -webkit-backdrop-filter: none;
     backdrop-filter: none;
     background: var(--glass-sheen), rgba(12, 15, 20, 0.42);
+  }
+
+  /* No blur here, so the points behind the text need a darker pane instead. */
+  #view-about .lens:not(.project) {
+    background: var(--glass-sheen), rgba(12, 15, 20, 0.7);
   }
 
   .lens--strong:not(.site-nav):not(.dock) {

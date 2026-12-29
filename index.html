@@ -24,7 +24,11 @@
     var root = document.documentElement;
     try {
       var lang = localStorage.getItem('preferred_lang');
-      if (lang === 'vn') root.lang = 'vi';
+      if (lang === 'vn') {
+        root.lang = 'vi';
+        // The accented letters are separate font files: fetch them now, the opening waits for them.
+        document.fonts.load('1em Nunito', 'ưạ').catch(function () {});
+      }
     } catch (_e) {}
     if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
       root.classList.add('motion-ok');
