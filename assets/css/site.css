@@ -1738,6 +1738,15 @@ main {
     margin-top: 0.3rem;
   }
 
+  /* Four products next to the skills: the opening screen still has to fit between the two bars. */
+  .stop--open {
+    gap: 0.3rem;
+  }
+
+  .index a {
+    min-height: 28px;
+  }
+
   .hero__actions {
     flex-wrap: nowrap;
   }

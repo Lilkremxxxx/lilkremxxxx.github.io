@@ -113,6 +113,25 @@ export const SITE_DEFAULTS = {
           { en: 'Integrated PhoWhisper/faster-whisper for speech-to-text, stored in PostgreSQL.', vn: 'Tích hợp PhoWhisper/faster-whisper để chuyển đổi giọng nói thành văn bản, lưu trữ trong PostgreSQL.' },
           { en: 'Speech is summarized via Gemini API into summary, decisions, tasks, and deadlines.', vn: 'Giọng nói được tóm tắt qua Gemini API thành tóm tắt, quyết định, công việc và thời hạn.' }
         ]
+      },
+      {
+        name: 'Deck',
+        url: 'https://github.com/Lilkremxxxx/Your_own_stream_deck',
+        postUrl: '',
+        liveUrl: '',
+        shape: 'deck',
+        video: '/assets/demo/deck.mp4',
+        caption: { en: 'The real interface with sample data', vn: 'Giao diện thật với dữ liệu mẫu' },
+        badge: '',
+        role: 'Personal project',
+        period: 'Dec 2026',
+        stack: ['Rust', 'JavaScript', 'Axum', 'WebSocket', 'WebView2'],
+        bullets: [
+          { en: 'Turns an old iPad, iPhone or Android device into a Stream Deck for a Windows PC, over home Wi-Fi.', vn: 'Biến iPad, iPhone hoặc máy Android cũ thành Stream Deck, bảng điều khiển cho PC Windows qua Wi-Fi nhà.' },
+          { en: 'Controls the mic, volume and media, runs shortcuts and multi-step macros, and switches pages when an app comes to the front.', vn: 'Điều khiển mic, âm lượng, nhạc; chạy phím tắt và macro nhiều bước; tự đổi trang khi một ứng dụng lên phía trước.' },
+          { en: 'Watches several computers, their services, links and unread Gmail, and alerts every device when something stops answering.', vn: 'Theo dõi nhiều máy tính, dịch vụ, đường link và Gmail chưa đọc; báo lên mọi thiết bị khi có thứ ngừng trả lời.' },
+          { en: 'Devices need only a browser: they send button IDs, while shortcuts, macros and links stay on the PC.', vn: 'Thiết bị chỉ cần trình duyệt: chúng chỉ gửi mã nút, còn phím tắt, macro và đường link nằm lại trên PC.' }
+        ]
       }
     ]
   },

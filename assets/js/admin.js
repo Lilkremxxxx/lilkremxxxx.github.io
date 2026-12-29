@@ -27,7 +27,7 @@ const ctaFields = [
 const demoFields = [
   { key: 'video', label: 'Demo clip', type: 'url', hint: 'An .mp4 about 2:1, with a cover of the same name in .webp next to it, e.g. /assets/demo/finstar.mp4. An image link also works.' },
   { key: 'caption', label: 'Line under the clip', type: 'i18n' },
-  { key: 'shape', label: '3D mark', type: 'text', hint: 'market, mic, voice, rewrite, review, process, network, helix or galaxy' }
+  { key: 'shape', label: '3D mark', type: 'text', hint: 'market, mic, voice, deck, rewrite, review, process, network, helix or galaxy' }
 ];
 
 const SECTIONS = {

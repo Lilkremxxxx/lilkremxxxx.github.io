@@ -300,6 +300,34 @@ export const SHAPES = {
     const base = Array.from({ length: rows }, (_, row) => line(row));
     draw(out, count, rand, lime, { base: base.filter((_, row) => row !== 5), accent: [base[5]], jitter: 0.006 });
   },
+  // Deck: a tablet full of buttons; one is pressed and the press spreads.
+  deck(out, count, rand, lime) {
+    const lean = ([x, y, z]) => [x * 0.94 - y * 0.12, y * 0.97 + x * 0.12, z + x * 0.34 - y * 0.3];
+    const box = (x, y, w, h, r, z = 0) => {
+      const path = [[x + w / 2, y + h / 2 - r, 0], [x - w / 2 + r, y + h / 2, 1], [x - w / 2, y - h / 2 + r, 2], [x + w / 2 - r, y - h / 2, 3]]
+        .flatMap(([, , q]) => curve(8, (t) => {
+          const a = (q + t) * Math.PI / 2;
+          return [x + (q === 0 || q === 3 ? 1 : -1) * (w / 2 - r) + Math.cos(a) * r, y + (q < 2 ? 1 : -1) * (h / 2 - r) + Math.sin(a) * r, z];
+        }));
+      return [...path, path[0]];
+    };
+    const base = [];
+    [[0, 0], [0.04, 0], [0, -0.22], [0.04, -0.22]].forEach(([grow, z]) => base.push(box(0, 0, 4.9 + grow, 3.5 + grow, 0.34, z)));
+    const accent = [];
+    const key = (col, row, w = 1, h = 1) => [(col + w / 2) * 1.08 - 2.16, 1.44 - (row + h / 2) * 0.96, w * 1.08 - 0.14, h * 0.96 - 0.14];
+    [[2, 0], [3, 0], [2, 1, 2, 1], [0, 2, 2, 1], [2, 2], [3, 2]].forEach((cell) => {
+      const [x, y, w, h] = key(...cell);
+      [0, 0.035].forEach((inset) => base.push(box(x, y, w - inset, h - inset, 0.15, 0.03)));
+    });
+    // The big key is a microphone.
+    const [mx, my, mw, mh] = key(0, 0, 2, 2);
+    [0, 0.03, 0.06, 0.09].forEach((inset) => accent.push(box(mx, my, mw - inset, mh - inset, 0.22, 0.22)));
+    [0, 0.05].forEach((inset) => accent.push(box(mx, my + 0.22, 0.4 - inset, 0.78 - inset, 0.17, 0.26)));
+    [0.4, 0.44].forEach((r) => accent.push(curve(30, (t) => [mx - Math.cos(t * Math.PI) * r, my + 0.1 - Math.sin(t * Math.PI) * r, 0.26])));
+    accent.push([[mx, my - 0.32, 0.26], [mx, my - 0.6, 0.26]], [[mx - 0.2, my - 0.6, 0.26], [mx + 0.2, my - 0.6, 0.26]]);
+    [1.4, 1.75].forEach((r, step) => base.push(curve(90, (t) => [mx + Math.cos(t * Math.PI * 2) * r, my + Math.sin(t * Math.PI * 2) * r, 0.5 + step * 0.35])));
+    draw(out, count, rand, lime, { base: base.map((path) => path.map(lean)), accent: accent.map((path) => path.map(lean)), jitter: 0.006 });
+  },
   // Bang-Humanizer: lines of text that start as identical dashes and end as handwriting.
   rewrite(out, count, rand, lime) {
     const base = [];

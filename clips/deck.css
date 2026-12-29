@@ -1,0 +1,19 @@
+/* Every frame is drawn from the time alone, so nothing may move by itself. */
+*, *::before, *::after { transition: none !important; animation: none !important; }
+#root { color: #f6f8f7;
+  background: radial-gradient(46% 60% at 96% 0%, rgba(214, 122, 78, .42), transparent), radial-gradient(60% 80% at 40% 112%, rgba(28, 128, 122, .5), transparent), #0a1315; }
+#screens, #gl { position: absolute; inset: 0; width: 1200px; height: 600px; }
+.screen { --gap: 13px; --r: 24px; position: absolute; overflow: hidden; display: grid; grid-template-rows: 44px minmax(0, 1fr); gap: 12px; padding: 16px 18px 18px;
+  width: 1024px; height: 768px; aspect-ratio: auto; border-radius: 0; box-shadow: none; }
+.screen.phone { --gap: 10px; --r: 22px; width: 428px; height: 926px; aspect-ratio: auto; padding: 58px 16px 26px; border-radius: 54px; }
+.pages { display: grid; min-height: 0; }
+.pages > .grid { grid-area: 1 / 1; }
+.screen .banner { position: absolute; top: 14px; visibility: visible; }
+.screen.phone .banner { top: 56px; width: 404px; }
+.finger { position: absolute; left: 0; top: 0; width: 74px; height: 74px; margin: -37px; border-radius: 50%; background: rgba(255, 255, 255, .38); box-shadow: 0 0 0 2px rgba(255, 255, 255, .75), 0 8px 24px rgba(0, 0, 0, .35); }
+#words { position: absolute; left: 40px; top: 0; width: 440px; height: 600px; }
+#words > div { position: absolute; inset: 0; display: flex; align-items: center; }
+#words h1 { font-size: 70px; line-height: 1.1; letter-spacing: -.02em; font-weight: 800; text-wrap: balance; }
+.screen { font: 400 15px/1.35 "Nunito"; }
+/* Larger than in the app, so the alert can be read in a small clip. */
+.screen:not(.phone) .banner { zoom: 1.7; }
