@@ -140,6 +140,14 @@ export const SITE_DEFAULTS = {
         shape: 'review',
         video: '/assets/demo/reviewer.mp4',
         caption: { en: 'Sample draft; both issue counts come from its check script', vn: 'Bản nháp mẫu; số lỗi trước và sau đều do script soát lỗi đếm' }
+      },
+      {
+        name: 'Bang-process',
+        url: 'https://github.com/Lilkremxxxx/Bang-Skills/tree/main/skills/bang-process',
+        summary: { en: 'Takes a website, app or AI product from idea to maintenance in 11 stages: what is missing and what to do next.', vn: 'Quy trình 11 bước đưa web, app hoặc sản phẩm AI từ ý tưởng tới vận hành: còn thiếu gì, nên làm gì tiếp.' },
+        shape: 'process',
+        video: '/assets/demo/process.mp4',
+        caption: { en: 'Illustrated example; the stages and checks come from the skill', vn: 'Ví dụ minh họa; các bước và điều kiện lấy từ skill' }
       }
     ]
   },

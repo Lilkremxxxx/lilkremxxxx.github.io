@@ -340,6 +340,31 @@ export const SHAPES = {
     const tick = (o) => [[-0.35 + o, -0.75 + o, 1], [0.1 + o, -1.2 + o, 1], [1.05 + o, 0.1 + o, 1]];
     draw(out, count, rand, lime, { base, accent: [0, 0.03, 0.06, 0.09].map(tick), jitter: 0.008 });
   },
+  // Bang-process: a rocket climbing through gates; the flame and the gate it is passing are lit.
+  process(out, count, rand, lime) {
+    const lean = -0.5;
+    const tilt = ([x, y, z]) => [x * Math.cos(lean) - y * Math.sin(lean), x * Math.sin(lean) + y * Math.cos(lean), z];
+    const hull = (t) => [0.5 * Math.sin(Math.PI * (0.2 + 0.8 * t)) ** 0.8, -0.75 + t * 2.2]; // t = 0 at the engine, 1 at the tip
+    const loop = (r, y) => curve(70, (t) => [Math.cos(t * Math.PI * 2) * r, y, Math.sin(t * Math.PI * 2) * r]);
+    const base = [];
+    for (let k = 0; k < 14; k += 1) {
+      const a = (k / 14) * Math.PI * 2;
+      base.push(curve(40, (t) => { const [r, y] = hull(t); return [Math.cos(a) * r, y, Math.sin(a) * r]; }));
+    }
+    [0, 0.07, 0.62, 0.66].forEach((t) => base.push(loop(...hull(t))));
+    for (let k = 0; k < 4; k += 1) {
+      const a = (k / 4) * Math.PI * 2;
+      [1, 0.86, 0.72].forEach((s) => base.push([[0.44, 0.05], [0.44 + 0.5 * s, -0.55], [0.44 + 0.5 * s, -1.05 * s], [0.36, -0.68]].map(([r, y]) => [Math.cos(a) * r, y, Math.sin(a) * r])));
+    }
+    [-1.45, 1.75].forEach((y) => [1.02, 1.06].forEach((r) => base.push(loop(r, y))));
+    const accent = [1.2, 1.24, 1.28].map((r) => loop(r, 0.2));
+    for (let k = 0; k < 9; k += 1) {
+      const a = (k / 9) * Math.PI * 2;
+      const long = 0.7 + rand() * 0.55;
+      accent.push(curve(24, (t) => [Math.cos(a) * 0.27 * (1 - t) ** 0.7, -0.85 - t * long, Math.sin(a) * 0.27 * (1 - t) ** 0.7]));
+    }
+    draw(out, count, rand, lime, { base: base.map((path) => path.map(tilt)), accent: accent.map((path) => path.map(tilt)), jitter: 0.007 });
+  },
   haze(out, count, rand) {
     for (let i = 0; i < count; i += 1) {
       const r = 2.5 + Math.pow(rand(), 0.5) * 2.5;

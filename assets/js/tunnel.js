@@ -6,7 +6,7 @@ const GAP = 15; // world units between two stops
 const LENGTH = 46; // the tube is this long and wraps around the camera, so its cost does not grow with the stops
 const BLUE = '#3992ff';
 const LIME = '#bdff00';
-const SCALE = { market: 0.98, mic: 1.42, voice: 0.95, rewrite: 0.92, review: 1.2 };
+const SCALE = { market: 0.98, mic: 1.42, voice: 0.95, rewrite: 0.92, review: 1.2, process: 1.15 };
 const bend = (z) => [Math.sin(z * 0.085) * 2.3, Math.cos(z * 0.07) * 1.3];
 const clamp = (x) => Math.min(Math.max(x, 0), 1);
 const smooth = (a, b, x) => { const t = clamp((x - a) / (b - a)); return t * t * (3 - 2 * t); };
