@@ -1562,6 +1562,11 @@ main {
     position: static;
   }
 
+  /* This page opens at the very top, so its first line has to clear the fixed bar by itself. */
+  #about {
+    padding-top: 96px;
+  }
+
   .post-row a {
     grid-template-columns: 84px minmax(0, 1fr);
     column-gap: 1rem;

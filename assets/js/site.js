@@ -593,7 +593,9 @@ async function swapView(nextName) {
   $('#site-footer').hidden = nextName === 'home';
   window.scrollTo(0, 0);
   if (motion) {
-    gsap.fromTo(next, { autoAlpha: 0, y: 16, filter: 'blur(6px)' }, { autoAlpha: 1, y: 0, filter: 'blur(0px)', duration: 0.5, ease: 'expo.out', clearProps: 'all' });
+    // The offset starts on the next frame, so the scroll to a section measures the page at rest.
+    gsap.set(next, { autoAlpha: 0 });
+    gsap.fromTo(next, { autoAlpha: 0, y: 16, filter: 'blur(6px)' }, { autoAlpha: 1, y: 0, filter: 'blur(0px)', duration: 0.5, ease: 'expo.out', clearProps: 'all', immediateRender: false });
   }
 }
 
