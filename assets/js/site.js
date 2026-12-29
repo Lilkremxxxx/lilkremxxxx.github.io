@@ -226,7 +226,7 @@ function renderAbout() {
     <div class="about">
       <div class="about__head" data-reveal="head">
         <img src="/mascot_transparent.png" alt="" width="64" height="64" loading="lazy">
-        <h2 class="section-title">${esc(t(about.title))}</h2>
+        <h1 class="section-title">${esc(t(about.title))}</h1>
         <p class="section-lead">${esc(t(about.intro))}</p>
       </div>
       <div class="lens" data-specular>
@@ -911,7 +911,7 @@ const REVEALS = {
   about: (add, section) => {
     const timeline = $('.timeline', section);
     add($('.timeline__rail', section), { scaleY: 0, duration: 1.2, ease: 'expo.out' }, timeline);
-    add($$('.timeline__item', section), { x: -14, autoAlpha: 0, duration: 0.7, stagger: 0.09, ease: 'expo.out' }, timeline);
+    add($$('.timeline__item', section), { x: -14, opacity: 0, duration: 0.7, stagger: 0.09, ease: 'expo.out' }, timeline);
     // The light point runs from the first job to the last one with the scroll, a little behind it so it stays soft.
     const items = $$('.timeline__item', section);
     if (items.length < 2) return;
@@ -943,18 +943,18 @@ const REVEALS = {
     });
   },
   papers: (add, section) => {
-    add($$('.paper', section), { y: 36, autoAlpha: 0, duration: 0.8, stagger: 0.12, ease: 'expo.out' }, $('.papers', section));
+    add($$('.paper', section), { y: 36, opacity: 0, duration: 0.8, stagger: 0.12, ease: 'expo.out' }, $('.papers', section));
   },
   skill: (add, section) => {
     const panel = $('.skills', section);
-    add($$('.skill-row', section), { y: 20, autoAlpha: 0, duration: 0.6, stagger: 0.08, ease: 'expo.out' }, panel);
-    add($$('.chip', section), { scale: 0.9, autoAlpha: 0, duration: 0.4, stagger: 0.02, ease: 'back.out(2)' }, panel, 'top 75%');
+    add($$('.skill-row', section), { y: 20, opacity: 0, duration: 0.6, stagger: 0.08, ease: 'expo.out' }, panel);
+    add($$('.chip', section), { scale: 0.9, opacity: 0, duration: 0.4, stagger: 0.02, ease: 'back.out(2)' }, panel, 'top 75%');
   },
   education: (add, section) => {
-    add($$('.panel', section), { y: 36, autoAlpha: 0, duration: 0.8, stagger: 0.12, ease: 'expo.out' }, $('.education', section));
+    add($$('.panel', section), { y: 36, opacity: 0, duration: 0.8, stagger: 0.12, ease: 'expo.out' }, $('.education', section));
   },
   writing: (add, section) => {
-    add($$('.post-row', section), { y: 18, autoAlpha: 0, duration: 0.6, stagger: 0.06, ease: 'expo.out' }, $('.post-list', section));
+    add($$('.post-row', section), { y: 18, opacity: 0, duration: 0.6, stagger: 0.06, ease: 'expo.out' }, $('.post-list', section));
   }
 };
 
@@ -975,7 +975,7 @@ function setupReveals(ids = Object.keys(REVEALS)) {
         gsap.from(nodes, { ...vars, scrollTrigger: { trigger, start, once: true } });
       };
       const head = $('[data-reveal="head"]', section);
-      add(head, { y: 32, autoAlpha: 0, duration: 0.9, ease: 'expo.out' }, head);
+      add(head, { y: 32, opacity: 0, duration: 0.9, ease: 'expo.out' }, head);
       REVEALS[id](add, section);
     }, section);
   });
@@ -1063,6 +1063,12 @@ function bindEvents() {
     lens.style.setProperty('--mx', `${event.clientX - rect.left}px`);
     lens.style.setProperty('--my', `${event.clientY - rect.top}px`);
   }, { passive: true });
+
+  // Sections not scrolled to yet are only transparent, so the keyboard can reach their links: show them at once.
+  $('#view-about').addEventListener('focusin', (event) => {
+    const reveals = state.revealCtx[event.target.closest('section')?.id]?.getTweens() || [];
+    reveals.forEach((tween) => tween.vars.scrollTrigger?.once && tween.play());
+  });
 
   window.addEventListener('popstate', () => handleRoute());
   bindSearch();
