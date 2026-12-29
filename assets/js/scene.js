@@ -638,6 +638,8 @@ export async function startScene(canvas, { reducedMotion = false } = {}) {
     lastTime: performance.now(),
     // Home: the tunnel draws instead of the field, with the same renderer, clock and pointer easing.
     host: null,
+    nextHost: null,
+    fade: 1,
     // Calm mode (reading routes): slower clock, weaker glow, no waves or pointer effects.
     calm: false,
     clock: 0,
@@ -747,6 +749,13 @@ export async function startScene(canvas, { reducedMotion = false } = {}) {
       state.drag.y += (state.drag.targetY - state.drag.y) * dragEase;
     } else {
       camera.position.z = state.baseZ;
+    }
+    // The tunnel and the field never swap in plain sight: one dims, then the other comes up.
+    const leaving = state.host !== state.nextHost;
+    if (leaving || state.fade < 1) {
+      state.fade = Math.min(Math.max(state.fade + dt / (leaving ? -0.32 : 0.6), 0), 1);
+      if (leaving && state.fade === 0) state.host = state.nextHost;
+      canvas.style.opacity = state.fade === 1 ? '' : state.fade.toFixed(3);
     }
     if (state.host) {
       state.host.frame(state.clock, state);
@@ -877,12 +886,16 @@ export async function startScene(canvas, { reducedMotion = false } = {}) {
     THREE,
     renderer,
     setHost(host) {
-      state.host = host;
+      state.nextHost = host;
+      // One tunnel for another, or a canvas not shown yet: nothing to blend.
+      if (!host === !state.host || getComputedStyle(canvas).opacity === '0') state.host = host;
+      else canvas.style.transition = 'none';
     },
     // Time-based morph (route changes).
     setShape(name, { duration } = {}) {
       if (name === state.shape && state.mode !== 'scrub') return;
-      tweenTo(name, duration);
+      // Behind the tunnel nobody sees the morph, so the field comes up already formed.
+      tweenTo(name, state.host ? 1 : duration);
     },
     // Scroll-linked morph between two section shapes; t in [0, 1].
     scrub(a, b, t) {

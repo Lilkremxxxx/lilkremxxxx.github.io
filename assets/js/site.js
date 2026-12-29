@@ -610,7 +610,9 @@ async function swapView(nextName) {
   const next = viewFor(nextName);
   const current = $$('.view').find((view) => !view.hidden);
   if (current === next) return;
-  if (motion && current) {
+  // Through the ring the last panel has faded already, and the new page comes from the depth instead of from below.
+  const through = state.leaving;
+  if (motion && current && !through) {
     await gsap.to(current, { autoAlpha: 0, y: -10, filter: 'blur(4px)', duration: 0.18, ease: 'power2.in' });
     gsap.set(current, { clearProps: 'all' });
   }
@@ -622,6 +624,11 @@ async function swapView(nextName) {
   if (motion) {
     // The offset starts on the next frame, so the scroll to a section measures the page at rest.
     gsap.set(next, { autoAlpha: 0 });
+    if (through) {
+      const transformOrigin = () => `50% ${window.scrollY + window.innerHeight / 2 - next.offsetTop}px`;
+      gsap.fromTo(next, { autoAlpha: 0, scale: 0.93, transformOrigin }, { autoAlpha: 1, scale: 1, transformOrigin, duration: 0.9, ease: 'power3.out', clearProps: 'all', immediateRender: false });
+      return;
+    }
     gsap.fromTo(next, { autoAlpha: 0, y: 16, filter: 'blur(6px)' }, { autoAlpha: 1, y: 0, filter: 'blur(0px)', duration: 0.5, ease: 'expo.out', clearProps: 'all', immediateRender: false });
   }
 }
@@ -657,7 +664,11 @@ async function handleRoute({ initial = false } = {}) {
     // Leaving a post: give the scene its pointer and drag back.
     state.scene?.setCalm(false);
     state.readingScene = false;
-    if (!wasHome) state.scene?.setHost(state.tunnel);
+    if (!wasHome) {
+      state.scene?.setHost(state.tunnel);
+      // The camera is still beyond the ring from the last flight: it backs out while the tunnel comes up.
+      if (state.tunnel?.dive) gsap.to(state.tunnel, { dive: 0, duration: 0.9, ease: 'power3.out', overwrite: true });
+    }
     if (!wasHome && !isFlat()) showcase.measure();
     scrollToSection(route.section, wasHome);
     if (!wasHome && !isFlat()) showcase.refresh();
@@ -711,18 +722,18 @@ function navigate(href) {
   handleRoute();
 }
 
-// Last stop of the home page: fly through the ring, then open the page.
+// Last stop of the home page: fly through the ring. The page opens while the flight is still going on, so nothing stops in between.
 function leaveTunnel(href) {
   const { tunnel } = state;
   if (!motion || !tunnel || isFlat()) return navigate(href);
-  if (tunnel.dive) return undefined;
-  gsap.to('.stop--end', { opacity: 0, scale: 1.25, duration: 0.45, ease: 'power2.in' });
-  return gsap.to(tunnel, {
-    dive: 1, duration: 0.8, ease: 'power2.in',
-    onComplete() {
-      navigate(href);
-      gsap.delayedCall(0.4, () => { tunnel.dive = 0; });
-    }
+  if (state.leaving) return undefined;
+  state.leaving = true;
+  gsap.fromTo('.stop--end', { opacity: 1, scale: 1 }, { opacity: 0, scale: 1.35, duration: 0.45, ease: 'power1.in' });
+  gsap.to(tunnel, { dive: 1.8, duration: 1.4, ease: 'power1.in', overwrite: true });
+  return gsap.delayedCall(0.5, () => {
+    // Another link may have been used during the flight.
+    if (state.route.name === 'home') navigate(href);
+    state.leaving = false;
   });
 }
 

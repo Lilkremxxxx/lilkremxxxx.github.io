@@ -153,7 +153,7 @@ export function createTunnel({ THREE, renderer }, stops, read) {
   let small = false;
   let centre = 0;
   return {
-    dive: 0, // 0..1, driven by leaveTunnel in site.js: the flight through the last ring
+    dive: 0, // in stops, driven by leaveTunnel in site.js: the flight through the last ring
     frame(clock, { tilt, drag }) {
       const canvas = renderer.domElement;
       const { x, v } = read();
@@ -176,7 +176,7 @@ export function createTunnel({ THREE, renderer }, stops, read) {
       camera.position.set(cx + tilt.y * 1.6, cy - tilt.x * 1.6, z);
       camera.lookAt(lx + tilt.y * 2.4, ly, z - 9);
       camera.rotation.z += Math.sin(x * 1.1) * 0.035;
-      camera.fov = (small ? 74 : 58) + Math.min(Math.abs(v) * 4, 8) + this.dive * 24;
+      camera.fov = (small ? 74 : 58) + Math.min(Math.abs(v) * 4, 8) + Math.min(this.dive, 1) * 24;
       camera.updateProjectionMatrix();
       marks.forEach(({ object, uniforms, end }, index) => {
         const d = x - index - 1;
