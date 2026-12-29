@@ -756,8 +756,9 @@ const SECTION_FOCUS = {
   project: { x: 0, intensity: 0.9 },
   papers: { x: 0, intensity: 0.85 },
   skill: { x: 0, intensity: 0.9 },
-  education: { x: 0, intensity: 0.9 },
-  writing: { x: 0, intensity: 0.85 }
+  // Full cards leave free room only beside the title.
+  education: { x: 1.5, y: 1.95, intensity: 0.95, scale: 0.52 },
+  writing: { x: 0.9, y: 1.95, intensity: 0.9, scale: 0.5 }
 };
 
 // On phones the field runs right behind the text, so it is dimmed.
@@ -817,7 +818,8 @@ function updateSceneFromScroll() {
   const a = SECTION_FOCUS[current.id] || SECTION_FOCUS.about;
   const b = SECTION_FOCUS[next.id] || a;
   const from = homeIntensity(current.id);
-  scene.setFocus({ x: a.x + (b.x - a.x) * t, intensity: from + (homeIntensity(next.id) - from) * t });
+  const blend = (key, base) => (a[key] ?? base) + ((b[key] ?? base) - (a[key] ?? base)) * t;
+  scene.setFocus({ x: blend('x', 0), y: blend('y', 0), scale: blend('scale', 1), intensity: from + (homeIntensity(next.id) - from) * t });
 }
 
 let scrollFrame = 0;

@@ -291,6 +291,12 @@ main {
   font-size: clamp(1.02rem, 0.98rem + 0.2vw, 1.15rem);
 }
 
+/* The point cloud runs right behind these cards. Their glass dims and softens it, so it can stay bright around them. */
+#view-about .lens {
+  --glass-tone: saturate(185%) brightness(0.5);
+  --glass-blur: 16px;
+}
+
 /* ---------- Home: the tunnel ---------- */
 .tunnel {
   position: relative;
@@ -1696,6 +1702,11 @@ main {
     -webkit-backdrop-filter: none;
     backdrop-filter: none;
     background: var(--glass-sheen), rgba(12, 15, 20, 0.42);
+  }
+
+  /* No blur here, so the points behind the text need a darker pane instead. */
+  #view-about .lens:not(.project) {
+    background: var(--glass-sheen), rgba(12, 15, 20, 0.7);
   }
 
   .lens--strong:not(.site-nav):not(.dock) {
