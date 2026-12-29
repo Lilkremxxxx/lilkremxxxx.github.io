@@ -607,6 +607,11 @@ main {
   margin-block: -0.12em;
 }
 
+/* Margins between two lines collapse into one, so the second line takes back the room of both. */
+#hero .line-mask + .line-mask {
+  margin-top: -0.24em;
+}
+
 .hero__role {
   font-family: var(--font-display);
   font-size: clamp(1.35rem, 1.05rem + 1.3vw, 2.1rem);
