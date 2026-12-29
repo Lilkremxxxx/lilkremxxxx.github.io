@@ -21,5 +21,8 @@ assert.equal(fold('Đường hầm'), 'duong ham');
 const merged = mergeSections({ projects: { data: { items: [{ name: 'Invera', role: 'Saved' }, { name: 'New' }] } } }).projects.items;
 assert.equal(merged[0].shape, 'mic');
 assert.equal(merged[0].role, 'Saved');
+assert.equal(merged[0].facts[0].value, '400+');
+// Numbers removed in the admin stay removed.
+assert.deepEqual(mergeSections({ projects: { data: { items: [{ name: 'Invera', facts: [] }] } } }).projects.items[0].facts, []);
 assert.deepEqual(merged[1], { name: 'New' });
 console.log('ok');

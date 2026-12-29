@@ -67,7 +67,7 @@ const SECTIONS = {
       {
         key: 'items', label: 'Projects', type: 'repeat', itemName: 'project',
         itemTitle: (item) => item.name,
-        blank: () => ({ name: '', url: '', badge: '', role: '', period: '', stack: [], postUrl: '', liveUrl: '', shape: '', video: '', bullets: [{ en: '', vn: '' }] }),
+        blank: () => ({ name: '', url: '', badge: '', role: '', period: '', stack: [], postUrl: '', liveUrl: '', shape: '', video: '', facts: [], bullets: [{ en: '', vn: '' }] }),
         fields: [
           { key: 'name', label: 'Name', type: 'text', half: true },
           { key: 'badge', label: 'Badge', type: 'text', half: true, hint: 'e.g. Current. Leave empty for none.' },
@@ -78,6 +78,15 @@ const SECTIONS = {
           { key: 'liveUrl', label: 'Live site', type: 'url', hint: 'Shows a “Try it live” button. Leave empty for none.' },
           ...demoFields,
           { key: 'stack', label: 'Stack', type: 'list', hint: 'Comma-separated, e.g. Python, FastAPI' },
+          {
+            key: 'facts', label: 'Key numbers', type: 'repeat', itemName: 'number',
+            itemTitle: (item) => localize(item.value, 'en'),
+            blank: () => ({ value: { en: '', vn: '' }, label: { en: '', vn: '' } }),
+            fields: [
+              { key: 'value', label: 'Number', type: 'i18n', hint: 'Two or three per project, e.g. 97.4% (Vietnamese: 97,4%). Only numbers the highlights back up.' },
+              { key: 'label', label: 'What it counts', type: 'i18n' }
+            ]
+          },
           { key: 'bullets', label: 'Highlights', type: 'repeat', itemName: 'highlight', of: { type: 'i18n-area' }, blank: () => ({ en: '', vn: '' }), itemTitle: (item, index) => `Highlight ${index + 1}` }
         ]
       }

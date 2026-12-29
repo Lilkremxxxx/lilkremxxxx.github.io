@@ -234,23 +234,31 @@ function renderProjects() {
   $('#project').innerHTML = `
     <h2 class="section-title" data-reveal="head">${esc(t(projects.title))}</h2>
     <div class="projects">
-      ${(projects.items || []).map((project, index) => `
+      ${(projects.items || []).map((project, index) => {
+        const cover = safeUrl(project.video, '').replace(/\.(mp4|webm)$/i, '.webp');
+        return `
         <article class="project lens" data-specular style="--i:${index}">
           <div>
             <h3 class="project__name">${esc(project.name)}${project.badge ? `<span class="badge-live">${esc(project.badge)}</span>` : ''}</h3>
             <p class="project__role">${esc(project.role)}</p>
             <span class="meta">${esc(project.period)}</span>
-            ${project.url || project.postUrl ? `<div class="project__repo">
+            ${cover ? `<img class="project__cover" src="${attr(cover)}" alt="${attr(`${project.name} demo`)}" loading="lazy" decoding="async" width="1920" height="960">` : ''}
+            ${project.liveUrl || project.url || project.postUrl ? `<div class="project__repo">
+              ${project.liveUrl ? anchor(project.liveUrl, 'btn btn--primary btn--sm', `${esc(ui('try_live'))}<span class="icon" aria-hidden="true">north_east</span>`) : ''}
               ${project.url ? anchor(project.url, 'btn btn--sm', `${brandIcon('github')}${esc(ui('view_repo'))}`) : ''}
               ${project.postUrl ? anchor(project.postUrl, 'btn btn--sm', `<span class="icon" aria-hidden="true">auto_stories</span>${esc(ui('read_post'))}`) : ''}
             </div>` : ''}
           </div>
-          <ul class="project__bullets">
-            ${(project.bullets || []).map((bullet) => `<li>${esc(t(bullet))}</li>`).join('')}
-          </ul>
-          <div class="project__stack">${(project.stack || []).map((item) => `<span class="chip">${esc(item)}</span>`).join('')}</div>
+          <div class="project__detail">
+            ${project.facts?.length ? `<ul class="project__facts">${project.facts.map((fact) => `<li><strong>${esc(t(fact.value))}</strong>${esc(t(fact.label))}</li>`).join('')}</ul>` : ''}
+            <ul class="project__bullets">
+              ${(project.bullets || []).map((bullet) => `<li>${esc(t(bullet))}</li>`).join('')}
+            </ul>
+            ${project.stack?.length ? `<div class="project__stack">${project.stack.map((item) => `<span class="chip">${esc(item)}</span>`).join('')}</div>` : ''}
+          </div>
           <span class="project__shade" aria-hidden="true"></span>
-        </article>`).join('')}
+        </article>`;
+      }).join('')}
     </div>`;
 }
 
@@ -915,7 +923,7 @@ const REVEALS = {
     cards.forEach((card, index) => {
       window.ScrollTrigger.create({ trigger: card, start: 'top 62%', toggleClass: 'is-on' });
       // One wave from top to bottom, tied to the scroll, so nothing pops in on its own.
-      gsap.from($$('.project__name, .project__role, .meta, .project__repo, .project__bullets li, .project__stack', card), {
+      gsap.from($$('.project__name, .project__role, .meta, .project__cover, .project__repo, .project__facts li, .project__bullets li, .project__stack', card), {
         y: 70, opacity: 0, stagger: 0.12, ease: 'power2.out', scrollTrigger: { trigger: card, start: 'top 95%', end: 'top 45%', scrub: 0.8 }
       });
       const next = cards[index + 1];

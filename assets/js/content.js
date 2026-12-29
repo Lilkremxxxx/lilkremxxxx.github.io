@@ -68,6 +68,11 @@ export const SITE_DEFAULTS = {
         role: 'Tech Lead / AI Engineer',
         period: 'Sep 2026 – Dec 2026',
         stack: ['Python', 'PyTorch', 'LightGBM', 'Qwen2.5', 'LoRA'],
+        facts: [
+          { value: '48', label: { en: 'HOSE stocks forecast', vn: 'cổ phiếu HOSE' } },
+          { value: { en: '79,676', vn: '79.676' }, label: { en: 'stock-days of data', vn: 'mẫu cổ phiếu-ngày' } },
+          { value: { en: '97.4%', vn: '97,4%' }, label: { en: 'of automatic format and number checks passed by the explainer', vn: 'kiểm tra tự động về cấu trúc và số liệu mà mô hình giải thích đạt' } }
+        ],
         bullets: [
           { en: 'Forecasts whether 48 HOSE stocks beat or lag the market over 5 sessions, with Vietnamese explanations.', vn: 'Dự báo 48 cổ phiếu HOSE mạnh hơn hay yếu hơn thị trường trong 5 phiên, kèm lời giải thích tiếng Việt.' },
           { en: 'Built a leakage-safe, point-in-time dataset of 79,676 stock-days from prices, news, macro, financial and ESG reports.', vn: 'Xây bộ dữ liệu point-in-time chống rò rỉ gồm 79.676 mẫu cổ phiếu-ngày từ giá, tin tức, vĩ mô, báo cáo tài chính và ESG.' },
@@ -87,6 +92,10 @@ export const SITE_DEFAULTS = {
         role: 'Tech Lead / AI Engineer',
         period: 'Jan 2026 – Jun 2026',
         stack: ['Python', 'FastAPI', 'DeepSeek', 'Vosk', 'MediaPipe'],
+        facts: [
+          { value: '400+', label: { en: 'registered users', vn: 'người dùng đăng ký' } },
+          { value: '< 300 ms', label: { en: 'p95 latency', vn: 'độ trễ p95' } }
+        ],
         bullets: [
           { en: 'AI mock-interview platform with speech-to-text and LLM scoring, with 400+ registered users.', vn: 'Nền tảng phỏng vấn thử bằng AI với chuyển giọng nói thành văn bản và chấm điểm bằng LLM, hơn 400 người dùng đăng ký.' },
           { en: 'Built FastAPI services for DeepSeek scoring and streaming Vosk speech-to-text at under 300 ms p95 latency.', vn: 'Xây các dịch vụ FastAPI cho chấm điểm bằng DeepSeek và nhận dạng giọng nói Vosk dạng luồng, độ trễ p95 dưới 300 ms.' },
@@ -278,7 +287,7 @@ export function mergeSections(saved = {}) {
     const stored = saved[key]?.data;
     merged[key] = stored && typeof stored === 'object' ? { ...SITE_DEFAULTS[key], ...stored } : SITE_DEFAULTS[key];
   }
-  // A project saved before the showcase fields existed (shape, video, …) takes them from the default of the same name.
+  // A project saved before the showcase fields existed (shape, video, facts, …) takes them from the default of the same name.
   merged.projects = {
     ...merged.projects,
     items: (merged.projects.items || []).map((item) => ({ ...SITE_DEFAULTS.projects.items.find((base) => base.name === item.name), ...item }))
