@@ -34,7 +34,7 @@ const SECTIONS = {
     label: 'Hero', icon: 'home', sitePath: '/',
     fields: [
       { key: 'status', label: 'Availability line', type: 'i18n' },
-      { key: 'name', label: 'Name', type: 'text' },
+      { key: 'name', label: 'Name', type: 'i18n' },
       { key: 'role', label: 'Role', type: 'i18n' },
       { key: 'claim', label: 'Intro sentence', type: 'i18n-area' },
       { key: 'primaryCta', label: 'Primary button', type: 'group', fields: ctaFields },

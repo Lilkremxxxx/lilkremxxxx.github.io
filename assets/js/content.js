@@ -5,11 +5,11 @@
 export const SITE_DEFAULTS = {
   hero: {
     status: { en: 'Available for new opportunities', vn: 'Sẵn sàng cho cơ hội mới' },
-    name: 'Nguyen Nhat Bang',
+    name: { en: 'Nguyen Nhat Bang', vn: 'Nguyễn Nhật Bằng' },
     role: { en: 'AI Engineer', vn: 'Kỹ sư AI' },
     claim: {
-      en: 'Building scalable LLM architectures, computer vision systems, and autonomous agents for next-generation digital ecosystems.',
-      vn: 'Xây dựng kiến trúc LLM có khả năng mở rộng, hệ thống thị giác máy tính và các AI agent tự trị cho hệ sinh thái kỹ thuật số thế hệ mới.'
+      en: 'I build AI products end to end: mock interviews with 400+ registered users, stock forecasts checked against real results, and two accepted papers.',
+      vn: 'Tôi xây dựng sản phẩm AI từ đầu đến cuối: phỏng vấn thử với hơn 400 người dùng đăng ký, dự báo cổ phiếu được đối chiếu với kết quả thật, và hai bài báo được chấp nhận.'
     },
     // Empty href = the active CV (social.cvUrl, managed on the admin Resume / CV page).
     primaryCta: { label: { en: 'Download CV', vn: 'Tải CV' }, href: '' },
@@ -215,7 +215,7 @@ export const SITE_DEFAULTS = {
     email: 'nhatbang.work@gmail.com',
     facebookLabel: 'Bằng Nguyễn',
     facebookUrl: 'https://www.facebook.com/dangtimrieulop/',
-    closing: { en: 'Thanks for watching my portfolio', vn: 'Cảm ơn vì đã xem portfolio' }
+    closing: { en: 'Thanks for visiting my portfolio', vn: 'Cảm ơn vì đã xem portfolio' }
   },
   // Blog listing: pinned posts show first in this order; hidden posts stay reachable by URL but leave the lists.
   blog: {
@@ -235,7 +235,7 @@ export const SECTION_KEYS = Object.keys(SITE_DEFAULTS);
 // Interface strings (not admin-editable).
 export const UI = {
   en: {
-    nav_about: 'About', nav_work: 'Work', nav_projects: 'Projects', nav_skills: 'Skills', nav_education: 'Education', nav_blog: 'Blog', nav_search: 'Search', close: 'Close',
+    nav_about: 'About', nav_work: 'Work', nav_projects: 'Projects', nav_skills: 'Skills', nav_education: 'Education', nav_blog: 'Blog', nav_search: 'Search', close: 'Close', home: 'home',
     products: 'Products', try_live: 'Try it live', details: 'Full details', copy: 'Copy', install_with: 'Install it in', next_title: 'Where to next?',
     search_placeholder: 'Search projects, skills, posts…', search_empty: 'Nothing matches that. Try a shorter word.', search_failed: 'Search could not load. Check the connection and try again.', search_loading: 'Loading search…',
     kind_product: 'Product', kind_tool: 'AI skill', kind_post: 'Post', kind_paper: 'Paper', kind_job: 'Experience', kind_skill: 'Technical skill', kind_education: 'Education', kind_contact: 'Contact',
@@ -249,7 +249,7 @@ export const UI = {
     footer_rights: 'AI Engineer portfolio', skip: 'Skip to content', menu: 'Menu', now: 'Now', based: 'Based in'
   },
   vn: {
-    nav_about: 'Giới thiệu', nav_work: 'Sản phẩm', nav_projects: 'Dự án', nav_skills: 'Kỹ năng', nav_education: 'Học vấn', nav_blog: 'Blog', nav_search: 'Tìm kiếm', close: 'Đóng',
+    nav_about: 'Giới thiệu', nav_work: 'Sản phẩm', nav_projects: 'Dự án', nav_skills: 'Kỹ năng', nav_education: 'Học vấn', nav_blog: 'Blog', nav_search: 'Tìm kiếm', close: 'Đóng', home: 'trang chủ',
     products: 'Sản phẩm', try_live: 'Dùng thử', details: 'Xem chi tiết', copy: 'Chép', install_with: 'Cài vào', next_title: 'Đi đâu tiếp?',
     search_placeholder: 'Tìm dự án, skill, bài viết…', search_empty: 'Không có kết quả. Thử từ ngắn hơn xem.', search_failed: 'Chưa tải được phần tìm kiếm. Kiểm tra mạng rồi thử lại.', search_loading: 'Đang tải phần tìm kiếm…',
     kind_product: 'Sản phẩm', kind_tool: 'Skill cho AI', kind_post: 'Bài viết', kind_paper: 'Bài báo', kind_job: 'Kinh nghiệm', kind_skill: 'Kỹ năng', kind_education: 'Học vấn', kind_contact: 'Liên hệ',

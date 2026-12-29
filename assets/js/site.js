@@ -1,7 +1,7 @@
 import { UI, localize, mergeSections } from './content.js';
 import { apiFetch } from './api.js';
 import { createShowcase } from './showcase.js';
-import { blocksToHtml, buildToc, escapeHtml as esc, escapeAttribute as attr, safeUrl } from './blocks.js';
+import { blocksToHtml, buildToc, estimateReadingMinutes, escapeHtml as esc, escapeAttribute as attr, safeUrl } from './blocks.js';
 
 const root = document.documentElement;
 const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -148,7 +148,7 @@ function renderShowcase() {
     <div class="tunnel__screen">
       <div class="stop stop--open" id="hero">
         <p class="hero__status" data-hero><span class="status-dot" aria-hidden="true"></span>${esc(t(hero.status))}</p>
-        <h1 class="hero__name" data-hero>${esc(hero.name)}</h1>
+        <h1 class="hero__name" data-hero>${esc(t(hero.name))}</h1>
         <p class="hero__role" data-hero>${esc(t(hero.role))}</p>
         <p class="hero__claim" data-hero>${esc(t(hero.claim))}</p>
         <div class="hero__actions" data-hero>
@@ -328,9 +328,10 @@ function renderFooter() {
         ${facebook ? row(facebook, brandIcon('facebook'), 'Facebook', contact.facebookLabel || short(facebook)) : ''}
       </ul>
     </div>
-    <p class="site-footer__end"><span>${esc(t(contact.closing))}</span><span>© ${new Date().getFullYear()} ${esc(hero.name)} · ${esc(ui('footer_rights'))}</span></p>`;
+    <p class="site-footer__end"><span>${esc(t(contact.closing))}</span><span>© ${new Date().getFullYear()} ${esc(t(hero.name))} · ${esc(ui('footer_rights'))}</span></p>`;
   $('#nav-resume').setAttribute('href', safeUrl(social.cvUrl));
-  $('[data-bind="brand"]').textContent = hero.name;
+  $('[data-bind="brand"]').textContent = t(hero.name);
+  $('.brand').setAttribute('aria-label', `${t(hero.name)}, ${ui('home')}`);
 }
 
 function renderWriting() {
@@ -489,13 +490,14 @@ async function showPost(slug) {
   }
   if (state.route?.name !== 'post' || state.route.slug !== slug) return;
 
-  document.title = `${post.title} — ${state.content.hero.name}`;
+  document.title = `${post.title} — ${t(state.content.hero.name)}`;
   const toc = buildToc(post.contentBlocks || [], post.title);
   const all = orderedPosts();
   const index = all.findIndex((item) => item.slug === slug);
   const next = index >= 0 ? all[index - 1] || all[index + 1] || null : null;
   const tocLinks = toc.map((item) => `<li><a href="#${attr(item.id)}" data-toc="${attr(item.id)}">${esc(item.label)}</a></li>`).join('');
-  const meta = [formatDate(post.publishedAt), post.readingTimeMinutes ? `${post.readingTimeMinutes} ${ui('min_read')}` : ''].filter(Boolean).join(' · ');
+  const minutes = post.contentBlocks?.length ? estimateReadingMinutes(post.contentBlocks) : post.readingTimeMinutes;
+  const meta = [formatDate(post.publishedAt), minutes ? `${minutes} ${ui('min_read')}` : ''].filter(Boolean).join(' · ');
 
   view.innerHTML = `
     <div class="section reader">
@@ -635,7 +637,7 @@ async function handleRoute({ initial = false } = {}) {
     armSnap();
     updateNav('home');
   } else if (route.name === 'about') {
-    document.title = `${ui('nav_about')} — ${state.content.hero.name}`;
+    document.title = `${ui('nav_about')} — ${t(state.content.hero.name)}`;
     const wasAbout = previous?.name === 'about';
     await swapView('about');
     // Reveals are measured against the visible page, so they are armed on the first visit, not at boot.
@@ -654,7 +656,7 @@ async function handleRoute({ initial = false } = {}) {
     requestAnimationFrame(updateSceneFromScroll);
     updateNav(route.section);
   } else if (route.name === 'blog') {
-    document.title = `${ui('blog_title')} — ${state.content.hero.name}`;
+    document.title = `${ui('blog_title')} — ${t(state.content.hero.name)}`;
     await swapView('blog');
     setRouteScene(READING_FOCUS.blog);
     updateNav('blog');
