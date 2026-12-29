@@ -1,31 +1,48 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><link rel="stylesheet" href="common.css"><script src="assets/gsap.min.js"></script><script src="common.js"></script><style>
-#file { height: 250px; padding-top: 18px; font-size: 62px; white-space: nowrap; } #file .sub { font-size: 48px; } #bar { height: 34px; margin-top: 18px; border-radius: 17px; background: #dbe5ea; overflow: hidden; } #bar i { display: block; height: 100%; border-radius: 17px; background: #1fa59a; transform-origin: 0 50%; }
-#up { position: absolute; left: 22px; right: 22px; top: 304px; height: 140px; border-radius: 24px; background: #1c8f97; color: #fff; display: grid; place-items: center; font-size: 64px; }
-.line { height: 202px; margin-bottom: 20px; display: grid; grid-template-columns: 170px 1fr; align-items: center; font-size: 56px; } .line .teal { font-size: 48px; }
-.play { position: absolute; left: -3px; top: -3px; bottom: -3px; width: 14px; border-radius: 24px 0 0 24px; background: #1fa59a; opacity: 0; }
-#gist { height: 196px; display: flex; align-items: center; font-size: 56px; }
-.tile { position: absolute; top: 238px; width: 546px; height: 208px; display: flex; align-items: center; gap: 22px; font-size: 50px; white-space: nowrap; } .tile b { font-size: 150px; line-height: 1; font-weight: 800; color: #0f9d88; min-width: 176px; }
-.out { height: 202px; margin-bottom: 20px; display: flex; flex-direction: column; justify-content: center; font-size: 58px; white-space: nowrap; } .out span { font-size: 46px; } .out.d { background: #ecfaf5; border-color: #bfe8d8; } .out.t { background: #fffbe8; border-color: #efe2ac; } .out.t span { color: #9a7400; }
-</style></head><body><div id="root" data-composition-id="verba" data-start="0" data-duration="13" data-width="1920" data-height="960">
-<div class="step" id="step1"><i>1</i>Upload a recording</div>
-<div class="view app" id="view1"><div class="card" id="file">Kỹ năng tổ chức cuộc họp<br><span class="sub">19.7 MB, audio</span><div id="bar"><i></i></div></div><div id="up">Tải lên</div></div>
-<div class="step" id="step2"><i>2</i>Get the transcript</div>
-<div class="view app" id="view2"><div class="card line"><i class="play"></i><span class="teal">00:00</span><span class="say">tất cả các cuộc họp đều có một điểm rất giống nhau</span></div><div class="card line"><i class="play"></i><span class="teal">00:31</span><span class="say">cần làm rõ lý do bởi vì họp thì bao giờ nó bao gồm</span></div></div>
-<div class="step" id="step3"><i>3</i>AI writes the summary</div>
-<div class="view app" id="view3"><div class="card" id="gist"><span>Tầm quan trọng của việc tổ chức cuộc họp có mục đích rõ ràng</span></div><div class="card tile" style="left:22px"><b data-n="15">15</b>quyết định</div><div class="card tile" style="left:592px"><b data-n="20">20</b>đầu việc</div></div>
-<div class="step" id="step4"><i>4</i>Decisions and tasks, ready</div>
-<div class="view app" id="view4"><div class="card out d"><span class="teal">Quyết định</span>Mọi việc cần làm phải rõ ràng</div><div class="card out t"><span>Đầu việc</span>Chọn thời điểm họp tối ưu</div></div>
-</div><script>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><link rel="stylesheet" href="common.css"><link rel="stylesheet" href="stage.css"><script src="assets/gsap.min.js"></script><style>
+#root { --ground: #071412; --glow-a: rgba(58, 130, 190, .36); --glow-b: rgba(28, 150, 128, .5); }
+.screen { background: #f6fbf9; color: #12261f; }
+.top { position: absolute; inset: 0 0 auto 0; height: 92px; padding: 0 36px; display: flex; align-items: center; gap: 44px; font-size: 28px; color: #5b7069; background: #fff; border-bottom: 2px solid #dfeae6; } .top b { margin-right: auto; display: flex; align-items: center; gap: 14px; font-size: 38px; font-weight: 800; color: #12261f; } .top b span { display: grid; place-items: center; width: 54px; height: 54px; border-radius: 16px; background: #1fa08c; color: #fff; } .top .on { color: #0c7f6e; }
+.main { position: absolute; inset: 92px 0 0; padding: 30px 36px; } h2 { font-size: 50px; font-weight: 800; line-height: 1.2; margin-bottom: 24px; } .sub { color: #5b7069; } .teal { color: #0c7f6e; }
+.box { position: relative; border: 2px solid #dbe8e3; border-radius: 24px; background: #fff; }
+#none { height: 470px; display: grid; place-content: center; justify-items: center; gap: 20px; font-size: 46px; } #none i { display: grid; place-items: center; width: 130px; height: 130px; border-radius: 50%; background: #dff5ee; color: #1fa08c; font-size: 60px; }
+.line { min-height: 212px; margin-bottom: 22px; padding: 26px 30px 26px 40px; font-size: 48px; line-height: 1.35; white-space: normal; } .line .teal { display: block; font-size: 34px; } .line u { position: absolute; inset: -2px; border: 4px solid #1fa08c; border-left-width: 14px; border-radius: 24px; background: #1fa08c17; }
+.gist { padding: 30px 34px; font-size: 48px; line-height: 1.35; white-space: normal; background: #e9f7f2; } .tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-top: 24px; } .tile { height: 256px; padding: 14px 34px; font-size: 42px; } .tile b { display: block; font-size: 150px; line-height: 1.1; font-weight: 800; color: #0f9d88; }
+.out { height: 254px; margin-bottom: 30px; padding: 0 36px; display: flex; flex-direction: column; justify-content: center; font-size: 56px; } .out span { font-size: 42px; } .d { background: #e9f7f2; } .t { background: #fff8df; border-color: #ecdfae; } .t span { color: #8c6a00; }
+.ph { padding: 82px 24px 0; } .ph h2 { font-size: 40px; white-space: normal; } .ph .box { padding: 24px; font-size: 36px; line-height: 1.3; white-space: normal; } .ph .box .sub { display: block; margin-top: 10px; font-size: 28px; }
+.fi { display: grid; place-items: center; width: 84px; height: 84px; margin-bottom: 18px; border-radius: 22px; background: #dff5ee; color: #1fa08c; font-size: 42px; }
+#bar { height: 22px; margin-top: 22px; border-radius: 11px; background: #dbe8e3; overflow: hidden; } #bar i { display: block; height: 100%; border-radius: 11px; background: #1fa08c; transform-origin: 0 50%; }
+#up { position: absolute; left: 24px; right: 24px; bottom: 112px; height: 104px; border-radius: 26px; display: flex; align-items: center; justify-content: center; gap: 14px; background: #1c8f86; color: #fff; font-size: 40px; } #ok { position: absolute; left: 0; right: 0; bottom: 50px; display: flex; justify-content: center; align-items: center; gap: 10px; font-size: 29px; color: #0c7f6e; }
+</style></head><body><div id="root" data-composition-id="verba" data-start="0" data-duration="13.6" data-width="1920" data-height="960"></div>
+<div class="screen" data-kind="tablet" data-at="3.4,.35,0">
+  <div data-page="home"><div class="main"><h2>Cuộc họp của bạn</h2><div class="box" id="none"><i class="i" data-i="file"></i>Chưa có cuộc họp nào</div></div></div>
+  <div data-page="text"><div class="main"><h2>Bản ghi âm chi tiết</h2><div class="box line"><u></u><span class="teal">00:00</span><span class="say">tất cả các cuộc họp đều có một điểm rất giống nhau</span></div><div class="box line"><u></u><span class="teal">00:31</span><span class="say">cần làm rõ lý do bởi vì họp thì bao giờ nó bao gồm</span></div></div></div>
+  <div data-page="sum"><div class="main"><h2>Tóm tắt cuộc họp</h2><div class="box gist">Tầm quan trọng của việc tổ chức cuộc họp có mục đích rõ ràng</div><div class="tiles"><div class="box tile"><b data-n="15"></b>quyết định</div><div class="box tile"><b data-n="20"></b>đầu việc</div></div></div></div>
+  <div data-page="out"><div class="main" style="padding-top:50px"><div class="box out d"><span class="teal">Quyết định</span>Mọi việc cần làm phải rõ ràng</div><div class="box out t"><span>Đầu việc</span>Chọn thời điểm họp tối ưu</div></div></div>
+  <div class="top"><b><span class="i" data-i="mic"></span>Verba</b><span data-nav="home">Dashboard</span><span data-nav="text">Meeting</span></div>
+</div>
+<div class="screen ph" data-kind="phone" data-at="8.9,-1.1,2.6"><h2>Tải lên cuộc họp mới</h2><div class="box"><div class="fi i" data-i="file"></div>Kỹ năng tổ chức cuộc họp<span class="sub">19.7 MB, audio</span><div id="bar"><i></i></div></div><div id="up"><span class="i" data-i="upload" style="display:grid"></span>Tải lên</div><div id="ok"><span class="i" data-i="check" style="display:grid"></span>Tải lên thành công!</div></div>
+<script src="build/stage.js"></script><script>
 // Words (some shortened) and numbers come from one real meeting processed by the app; the screens are redrawn so they can be read in a small frame.
-document.querySelectorAll('.say').forEach((s) => { s.innerHTML = s.textContent.split(' ').map((w) => `<span class="w" style="display:inline-block">${w}</span>`).join(' '); });
-document.fonts.load('700 60px Nunito', 'a đ ư ế').then(() => {
-  step(1, 0, 3.2); step(2, 3.2, 6.6); step(3, 6.6, 9.8); step(4, 9.8, 13);
-  tl.fromTo('#up', { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 0.5 }, 0.5).to('#up', { scale: 0.96, duration: 0.14, yoyo: true, repeat: 1 }, 1.2).fromTo('#bar i', { scaleX: 0 }, { scaleX: 1, duration: 1.2, ease: 'power2.inOut' }, 1.4);
-  tl.fromTo('.w', { opacity: 0.12 }, { opacity: 1, duration: 0.25, stagger: 0.085, ease: 'none' }, 3.8);
-  tl.fromTo('#view2 .play', { opacity: 0 }, { opacity: 1, duration: 0.2, stagger: 1.02 }, 3.8);
-  tl.fromTo('#gist', { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 0.55 }, 7).fromTo('.tile', { opacity: 0, y: 40 }, { opacity: 1, y: 0, duration: 0.55, stagger: 0.18 }, 7.4);
-  document.querySelectorAll('.tile b').forEach((b, i) => { const v = { n: 0 }; tl.fromTo(v, { n: 0 }, { n: +b.dataset.n, duration: 1, ease: 'power2.out', onUpdate: () => { b.textContent = Math.round(v.n); } }, 7.5 + i * 0.18); });
-  tl.fromTo('.out', { opacity: 0, x: 70 }, { opacity: 1, x: 0, duration: 0.6, stagger: 0.35 }, 10.2);
-  done('verba');
-});
+const $ = (s) => document.querySelector(s), $$ = (s) => [...document.querySelectorAll(s)], { seg, show, icon, pages } = stage;
+$$('.i').forEach((e) => { e.innerHTML = icon(e.dataset.i); });
+$$('.say').forEach((s) => { s.innerHTML = s.textContent.split(' ').map((w) => `<span class="w">${w}</span>`).join(' '); });
+const plan = [[0, 'home'], [4.7, 'text'], [7.8, 'sum'], [10.3, 'out'], [12.8, 'home']], TAP = 2.9, words = $$('.w');
+stage.play({ id: 'verba', length: 13.6,
+  beats: [
+    { from: 0, to: 1.6, cam: [1, 2.2, 27.5], aim: [4.2, 0], turn: -.22, title: 'Meetings in,<br>notes out' },
+    { from: 2.4, to: 4.5, cam: [6.4, .2, 23], aim: [5.4, -.9], turn: -.12, title: 'Upload a<br>recording' },
+    { from: 5.3, to: 7.6, cam: [1, 1.6, 21.5], aim: [2.8, .5], turn: .06, aside: 3, title: 'Get the<br>transcript' },
+    { from: 8.4, to: 10.1, cam: [2, 1.6, 21.5], aim: [2.8, .5], turn: -.06, aside: 3, title: 'AI writes<br>the summary' },
+    { from: 10.8, to: 12.4, cam: [1, 1.6, 21.5], aim: [2.8, .5], turn: .06, aside: 3, title: 'Decisions<br>and tasks,<br>ready' },
+  ],
+  taps: [{ on: '#up', at: TAP }],
+  draw(t) {
+    pages($('[data-kind=tablet]'), plan, t);
+    const on = plan.findLast(([at]) => at <= t)[1] === 'home' ? 'home' : 'text'; $$('.top [data-nav]').forEach((e) => e.classList.toggle('on', e.dataset.nav === on));
+    const sent = t < 11.5; $('#bar i').style.transform = `scaleX(${sent ? seg(t, TAP + .1, 4.1) : 0})`; $('#ok').style.opacity = sent ? seg(t, 4.1, 4.4) : 0;
+    const spoken = (t - 5.2) / 2.2 * words.length; words.forEach((w, i) => { w.style.opacity = .18 + .82 * Math.max(0, Math.min(1, spoken - i)); });
+    $$('.line u').forEach((u, i) => { u.style.opacity = i ? seg(t, 6.2, 6.4) : Math.min(seg(t, 5.1, 5.3), 1 - seg(t, 6.2, 6.4)); });
+    show($('.gist'), seg(t, 8, 8.6)); $$('.tile').forEach((e, i) => { show(e, seg(t, 8.2 + i * .15, 8.8 + i * .15)); const b = e.querySelector('b'); b.textContent = Math.round(b.dataset.n * seg(t, 8.4 + i * .15, 9.6 + i * .15)); });
+    $$('.out').forEach((e, i) => show(e, seg(t, 10.6 + i * .3, 11.2 + i * .3)));
+  } });
 </script></body></html>

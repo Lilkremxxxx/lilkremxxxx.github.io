@@ -1,38 +1,42 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><link rel="stylesheet" href="common.css"><script src="assets/gsap.min.js"></script><script src="common.js"></script><style>
-.pill { position: absolute; left: 36px; top: 18px; padding: 4px 32px; border-radius: 99px; font-size: 50px; font-weight: 800; }
-#p1 { background: #ff8a7a26; color: #ff9f91; } #p2 { background: #bdff0022; color: #bdff00; opacity: 0; }
-.t { position: absolute; left: 38px; top: 112px; width: 1130px; font-size: 60px; line-height: 1.32; }
-.t span { display: inline-block; white-space: pre; } .x { position: relative; }
-.x::before { content: ""; position: absolute; inset: 10px -8px; z-index: -1; border-radius: 6px; background: #5a3533; transform: scaleX(var(--m, 0)); transform-origin: 0 50%; }
-#after span { opacity: 0; } #after .n { color: #bdff00; }
-.ok { position: absolute; top: 490px; display: flex; align-items: center; gap: 14px; font-size: 44px; white-space: nowrap; font-weight: 700; opacity: 0; }
-.ok svg { width: 44px; height: 44px; }
-</style></head><body><div id="root" data-composition-id="humanizer" data-start="0" data-duration="10" data-width="1920" data-height="960">
-<div class="pill" id="p1">Sounds like AI</div><div class="pill" id="p2">Sounds natural</div>
-<p class="t" id="before"></p><p class="t" id="after"></p>
-<div class="ok" id="ok1" style="left:36px"><svg viewBox="0 0 24 24" fill="none" stroke="#bdff00" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 13l5 5L20 6"/></svg>Numbers unchanged</div>
-<div class="ok" id="ok2" style="left:562px"><svg viewBox="0 0 24 24" fill="none" stroke="#bdff00" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 13l5 5L20 6"/></svg>Unsourced claim removed</div>
-</div><script>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><link rel="stylesheet" href="common.css"><link rel="stylesheet" href="stage.css"><script src="assets/gsap.min.js"></script><style>
+#root { --ground: #0c1013; --glow-a: rgba(236, 120, 98, .34); --glow-b: rgba(150, 200, 20, .3); }
+[data-kind="sheet"] { background: #fcfbf7; color: #1b222c; }
+.t { position: absolute; left: 52px; top: 52px; width: 930px; font-size: 57px; line-height: 1.4; white-space: normal; } .t span { position: relative; z-index: 0; display: inline-block; white-space: pre; }
+.x::before, .n::before { content: ""; position: absolute; inset: 8px -8px; z-index: -1; border-radius: 6px; background: #ffc4b8; transform: scaleX(var(--m, 0)); transform-origin: 0 50%; } .n::before { background: #d3f56b; }
+[data-kind="card"] { padding: 34px 32px; background: #161d27; color: #eef1f5; } .pill { position: absolute; left: 32px; right: 32px; top: 34px; height: 92px; border-radius: 24px; display: grid; place-items: center; font-size: 38px; font-weight: 800; } #ai { background: #ff8a7a2e; color: #ffa698; } #ok { background: #bdff00; color: #10150a; }
+.c { position: absolute; left: 32px; right: 32px; display: flex; gap: 20px; align-items: flex-start; font-size: 38px; line-height: 1.25; white-space: normal; } .c i { position: relative; flex: none; width: 60px; height: 60px; border: 4px solid #48566a; border-radius: 50%; } .c b { position: absolute; inset: -4px; border-radius: 50%; display: grid; place-items: center; background: #bdff00; color: #10150a; font-size: 32px; } .c .ic { stroke-width: 3.6; }
+</style></head><body><div id="root" data-composition-id="humanizer" data-start="0" data-duration="13" data-width="1920" data-height="960"></div>
+<div class="screen" data-kind="sheet" data-at="3.4,.35,0"><p class="t" id="before"></p><p class="t" id="after"></p></div>
+<div class="screen" data-kind="card" data-at="8.7,-1.5,2.4"><div class="pill" id="ai">Sounds like AI</div><div class="pill" id="ok">Sounds natural</div><div class="c" style="top:186px"><i><b></b></i>Numbers unchanged</div><div class="c" style="top:346px"><i><b></b></i>Unsourced claim removed</div></div>
+<script src="build/stage.js"></script><script>
 // Text of the worked example in skills/bang-humanizer/SKILL.md. x = cut phrase, a letter = words that stay, + = new words.
 const before = [['a', 'The new process'], ['x', 'serves as a testament to our commitment to quality'], ['-', ', reducing'], ['b', 'returns from'], ['c', '8% to 5%'], ['x', '— highlighting the power of'], ['d', 'teamwork'], ['-', '.'], ['x', 'Experts agree this is crucial.']];
 const after = [['a', 'The new process'], ['+', 'cut'], ['b', 'returns from'], ['c', '8% to 5%'], ['+', ', which we see as a sign of good'], ['d', 'teamwork'], ['+', '.']];
-const html = (parts, side) => parts.map(([k, text], i) => (i && !/^[,.]/.test(text) ? ' ' : '') + text.split(' ').map((w, j) => `<span class="${k === 'x' ? 'x' : k === 'c' && side === 'n' ? 'n' : ''}" data-k="${k}${/[a-d]/.test(k) ? j : ''}" data-p="${i}">${w}</span>`).join(' ')).join('');
-const B = document.getElementById('before'), A = document.getElementById('after');
-B.innerHTML = html(before, 'o'); A.innerHTML = html(after, 'n');
-document.fonts.load('600 52px Nunito').then(() => {
-  tl.fromTo('#before', { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.6 }, 0).fromTo('#p1', { opacity: 0 }, { opacity: 1, duration: 0.5 }, 0);
-  [1, 5, 8].forEach((part, i) => tl.fromTo(`#before [data-p="${part}"]`, { '--m': 0 }, { '--m': 1, duration: 0.3, stagger: 0.05, ease: 'power2.out' }, 1.1 + i * 0.75));
-  tl.to('#before [data-k="x"], #before [data-k="-"]', { opacity: 0, y: 26, duration: 0.45, stagger: 0.012, ease: 'power2.in' }, 3.7);
-  // Words that stay glide from their old place to their new one.
-  A.querySelectorAll('span').forEach((to, i) => {
-    const from = /[a-d]\d/.test(to.dataset.k) && B.querySelector(`[data-k="${to.dataset.k}"]`);
-    if (!from) return tl.fromTo(to, { opacity: 0, y: 18 }, { opacity: 1, y: 0, duration: 0.5 }, 5.1 + i * 0.03);
-    tl.set(from, { opacity: 0 }, 4.3).set(to, { opacity: 1 }, 4.3);
-    tl.fromTo(to, { x: from.offsetLeft - to.offsetLeft, y: from.offsetTop - to.offsetTop, color: '#eef1f5' }, { x: 0, y: 0, color: to.classList.contains('n') ? '#bdff00' : '#eef1f5', duration: 0.95, ease: 'power3.inOut', immediateRender: false }, 4.3);
-  });
-  tl.to('#p1', { opacity: 0, duration: 0.3 }, 4.9).fromTo('#p2', { opacity: 0, scale: 0.9 }, { opacity: 1, scale: 1, duration: 0.45, ease: 'back.out(1.6)' }, 5.1);
-  tl.fromTo('.ok', { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.55, stagger: 0.35 }, 6.2);
-  tl.to('#root > *', { opacity: 0, duration: 0.35, ease: 'power1.in' }, 9.65);
-  done('humanizer');
-});
+const html = (parts, side) => parts.map(([k, text], i) => (i && !/^[,.]/.test(text) ? ' ' : '') + text.split(' ').map((w, j) => `<span class="${k === 'x' ? 'x' : k === 'c' && side ? 'n' : ''}" data-k="${k}${/[a-d]/.test(k) ? j : ''}" data-p="${i}">${w}</span>`).join(' ')).join('');
+const $ = (s) => document.querySelector(s), $$ = (s) => [...document.querySelectorAll(s)], { seg, pop, icon } = stage, B = $('#before'), A = $('#after');
+B.innerHTML = html(before, 0); A.innerHTML = html(after, 1); $$('.c b').forEach((e) => { e.innerHTML = icon('check'); });
+const olds = [...B.children].map((el) => ({ el, cut: { 1: 3, 5: 3.9, 8: 4.5 }[el.dataset.p], nth: [...B.querySelectorAll(`[data-p="${el.dataset.p}"]`)].indexOf(el), stays: /[a-d]\d/.test(el.dataset.k) })), news = [...A.children].map((el) => ({ el, from: /[a-d]\d/.test(el.dataset.k) && B.querySelector(`[data-k="${el.dataset.k}"]`) }));
+stage.play({ id: 'humanizer', length: 13,
+  beats: [
+    { from: 0, to: 1.8, cam: [1, 2.2, 27.5], aim: [4.2, 0], turn: -.2, title: 'Does it<br>sound like<br>AI?' },
+    { from: 2.6, to: 5.2, cam: [1, 1.6, 21.5], aim: [2.8, .5], turn: .06, aside: 3.4, title: 'Find the<br>empty<br>phrases' },
+    { from: 6, to: 8.3, cam: [2, 1.6, 21.5], aim: [2.8, .5], turn: -.05, aside: 3.4, title: 'Rewrite it<br>naturally' },
+    { from: 9.1, to: 11.8, cam: [5.4, .8, 23], aim: [4.9, -.4], turn: -.12, title: 'The facts<br>stay the<br>same' },
+  ],
+  draw(t) {
+    const back = seg(t, 12.25, 12.65); // the draft is on the sheet again when the loop closes
+    olds.forEach(({ el, cut, nth, stays }) => {
+      const mark = cut ? seg(t, cut + nth * .05, cut + .3 + nth * .05) : 0, gone = stays ? (t >= 6.4 ? 1 : 0) : seg(t, 5.7, 6.3);
+      el.style.setProperty('--m', back ? 0 : mark); el.style.opacity = Math.max(1 - gone, back); el.style.transform = back || stays ? '' : `translateY(${24 * gone}px)`;
+    });
+    // Words that stay glide from their old place to their new one.
+    news.forEach(({ el, from }, i) => {
+      const g = from ? seg(t, 6.4, 7.4) : seg(t, 7 + i * .03, 7.5 + i * .03);
+      el.style.opacity = (from ? (t >= 6.4 ? 1 : 0) : g) * (1 - seg(t, 12.1, 12.4));
+      el.style.transform = from ? `translate(${(from.offsetLeft - el.offsetLeft) * (1 - g)}px, ${(from.offsetTop - el.offsetTop) * (1 - g)}px)` : `translateY(${18 * (1 - g)}px)`;
+      el.style.setProperty('--m', seg(t, 7.7, 8.2));
+    });
+    const live = 1 - seg(t, 12.1, 12.5), good = seg(t, 8.7, 9.1) * live; $('#ok').style.opacity = good; $('#ai').style.opacity = 1 - good;
+    $$('.c b').forEach((e, i) => { const p = pop(t, 9.5 + i * .6) * live; e.style.opacity = Math.min(1, p); e.style.transform = `scale(${p})`; });
+  } });
 </script></body></html>

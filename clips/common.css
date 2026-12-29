@@ -4,10 +4,3 @@
 body { width: 1920px; height: 960px; overflow: hidden; background: #0d1117; }
 /* Layout is written for 1200x600 and drawn 1.6 times larger, so text stays sharp on dense screens. */
 #root { position: relative; width: 1200px !important; height: 600px !important; transform: scale(1.6); transform-origin: 0 0; overflow: hidden; background: #0d1117; color: #eef1f5; font: 600 44px/1.45 "Nunito"; }
-.step { position: absolute; left: 32px; top: 0; height: 116px; display: flex; align-items: center; gap: 22px; font-size: 62px; font-weight: 800; opacity: 0; white-space: nowrap; }
-.step i { display: grid; place-items: center; width: 74px; height: 74px; border-radius: 50%; background: #bdff00; color: #0d1117; font-style: normal; font-size: 48px; }
-.view { position: absolute; left: 20px; top: 116px; width: 1160px; height: 468px; border-radius: 26px; overflow: hidden; background: #f7f9fb; opacity: 0; }
-/* App screens redrawn large: same words and numbers as in the app. */
-.app { color: #14263a; padding: 20px; font-weight: 700; line-height: 1.25; }
-.card { position: relative; border: 3px solid #dbe5ea; border-radius: 24px; background: #fff; padding: 0 32px; }
-.teal { color: #0f9d88; } .sub { color: #5b6f80; }

@@ -1,36 +1,55 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><link rel="stylesheet" href="common.css"><script src="assets/gsap.min.js"></script><script src="common.js"></script><style>
-.job { height: 128px; margin-bottom: 20px; display: flex; align-items: center; justify-content: space-between; font-size: 60px; white-space: nowrap; } .job span { font-size: 46px; }
-#pick { position: absolute; inset: -3px; border: 6px solid #1fbfa5; border-radius: 24px; background: #1fbfa51c; opacity: 0; }
-#cursor { position: absolute; left: 900px; top: 330px; width: 84px; height: 84px; }
-#ask { height: 236px; display: flex; flex-direction: column; justify-content: center; font-size: 57px; white-space: nowrap; } #ask .sub { font-size: 44px; }
-#rec { position: absolute; left: 22px; right: 22px; top: 284px; height: 160px; display: flex; align-items: center; gap: 34px; font-size: 58px; } #rec > b { padding: 12px 34px; border-radius: 22px; background: #f04452; color: #fff; }
-#wave { flex: 1; height: 100px; display: flex; align-items: center; justify-content: space-between; } #wave i { width: 12px; height: 92px; border-radius: 6px; background: #1fbfa5; transform: scaleY(.15); }
-.crit { height: 102px; margin-bottom: 14px; display: flex; align-items: center; justify-content: space-between; font-size: 54px; white-space: nowrap; } .crit b { padding: 4px 24px; border-radius: 16px; font-size: 44px; background: #fff3d6; color: #b57700; } .crit b.low { background: #ffe3e5; color: #d43242; }
-#miss { height: 176px; display: flex; align-items: center; font-size: 52px; background: #e9f8f5; border-color: #bfe8e0; }
-#score { position: absolute; left: 44px; top: 24px; font-size: 230px; font-weight: 800; line-height: 1; color: #0f9d88; white-space: nowrap; } #score span { font-size: 100px; color: #5b6f80; }
-#track { position: absolute; left: 44px; right: 44px; top: 284px; height: 38px; border-radius: 19px; background: #dbe5ea; overflow: hidden; } #track i { display: block; height: 100%; width: 48%; border-radius: 19px; background: #1fbfa5; transform-origin: 0 50%; }
-#count { position: absolute; left: 44px; top: 350px; font-size: 60px; }
-</style></head><body><div id="root" data-composition-id="invera" data-start="0" data-duration="14" data-width="1920" data-height="960">
-<div class="step" id="step1"><i>1</i>Pick a job</div>
-<div class="view app" id="view1"><div class="card job">Lập trình viên Frontend<span class="sub">1410 câu hỏi</span><div id="pick"></div></div><div class="card job">Lập trình viên Full Stack<span class="sub">1405 câu hỏi</span></div><div class="card job">Nhà khoa học dữ liệu<span class="sub">25 câu hỏi</span></div>
-  <svg id="cursor" viewBox="0 0 24 24" fill="#14263a" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"><path d="M5 2l14 11-6.5 1L16 21l-3 1.4-3.4-7.2L5 19z"/></svg></div>
-<div class="step" id="step2"><i>2</i>Answer out loud</div>
-<div class="view app" id="view2"><div class="card" id="ask"><span class="sub">AI Interviewer</span>Event listener trong JavaScript là gì?</div><div class="card" id="rec"><b>Đang ghi âm</b><div id="wave"></div></div></div>
-<div class="step" id="step3"><i>3</i>Get feedback on every answer</div>
-<div class="view app" id="view3"><div class="card crit">Technical Accuracy<b>TRUNG BÌNH</b></div><div class="card crit">Design &amp; Trade-offs<b class="low">YẾU</b></div><div class="card" id="miss"><span><span class="teal">Thiếu:</span> breakpoints phổ biến, meta viewport, ưu tiên mobile-first</span></div></div>
-<div class="step" id="step4"><i>4</i>Track your score</div>
-<div class="view app" id="view4"><div id="score"><b id="n">4.8</b><span>/10</span></div><div id="track"><i></i></div><div id="count">Điểm trung bình, 5 câu đã trả lời</div></div>
-</div><script>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><link rel="stylesheet" href="common.css"><link rel="stylesheet" href="stage.css"><script src="assets/gsap.min.js"></script><style>
+#root { --ground: #08121b; --glow-a: rgba(64, 112, 214, .4); --glow-b: rgba(31, 191, 165, .42); }
+.screen { background: #f8fafb; color: #0f1c2e; }
+.side { position: absolute; inset: 0 auto 0 0; width: 252px; padding: 30px 16px; background: #0f172a; color: #c3cedb; font-size: 25px; }
+.side b { display: block; padding: 0 14px 24px; color: #fff; font-size: 38px; font-weight: 800; } .side span { display: flex; align-items: center; gap: 14px; height: 60px; padding: 0 16px; border-radius: 14px; }
+.side .on { background: #2ccbb0; color: #08251f; }
+.main { position: absolute; inset: 0 0 0 252px; padding: 34px 34px; } h2 { font-size: 52px; font-weight: 800; line-height: 1.2; margin-bottom: 22px; }
+.box { position: relative; border: 2px solid #dfe6ec; border-radius: 22px; background: #fff; } .sub { color: #5b6b7d; }
+.job { height: 158px; margin-bottom: 20px; padding: 0 30px; display: flex; flex-direction: column; justify-content: center; font-size: 45px; } .job .sub { font-size: 32px; }
+.pick { position: absolute; inset: -2px; border: 5px solid #1fbfa5; border-radius: 22px; background: #1fbfa51f; } .pick .ic { position: absolute; right: 32px; top: 48px; width: 60px; height: 60px; color: #0f9d88; stroke-width: 3.4; }
+.ai { display: flex; align-items: center; gap: 18px; font-size: 32px; } .ai i { display: grid; place-items: center; width: 68px; height: 68px; border-radius: 20px; background: #1fbfa5; color: #fff; }
+.q { margin-top: 26px; padding: 32px 34px; border-radius: 22px; background: #eef5f6; font-size: 52px; line-height: 1.3; white-space: normal; }
+.wave { display: flex; align-items: center; justify-content: space-between; height: 210px; } .wave i { width: 13px; height: 200px; border-radius: 6px; background: #1fbfa5; }
+.crit { height: 142px; margin-bottom: 20px; padding: 0 30px; display: flex; align-items: center; justify-content: space-between; font-size: 42px; } .crit b { padding: 10px 24px; border-radius: 16px; font-size: 32px; background: #fff0cc; color: #9a6200; } .crit b.low { background: #ffe0e3; color: #c52c3b; }
+#miss { padding: 32px 30px; font-size: 44px; white-space: normal; line-height: 1.35; background: #e7f8f4; border-color: #b9e6dc; } #miss b { color: #0b7f6e; }
+#score { margin-top: 40px; font-size: 270px; font-weight: 800; line-height: 1; color: #0f9d88; } #score span { font-size: 110px; color: #5b6b7d; }
+#track { height: 44px; margin: 40px 0 34px; border-radius: 17px; background: #dbe5ea; overflow: hidden; } #track i { display: block; height: 100%; width: 48%; border-radius: 17px; background: #1fbfa5; transform-origin: 0 50%; }
+.ph { padding: 78px 24px 0; } .ph .q { font-size: 39px; padding: 24px; } .ph .wave { margin-top: 44px; height: 110px; } .ph .wave i { width: 9px; height: 106px; }
+#mic { position: absolute; left: 137px; bottom: 96px; width: 130px; height: 130px; border-radius: 50%; display: grid; place-items: center; color: #fff; background: #1fbfa5; } #mic .ic { width: 64px; height: 64px; }
+#rec { position: absolute; inset: 0; border-radius: 50%; background: #f04452; display: grid; place-items: center; } #state { position: absolute; left: 0; right: 0; bottom: 38px; text-align: center; font-size: 30px; color: #5b6b7d; } #live { position: absolute; left: 0; right: 0; bottom: 38px; text-align: center; font-size: 30px; color: #d43242; }
+</style></head><body><div id="root" data-composition-id="invera" data-start="0" data-duration="14" data-width="1920" data-height="960"></div>
+<div class="screen" data-kind="tablet" data-at="3.4,.35,0">
+  <div class="side"><b>Invera</b><span data-nav="home">Bảng điều khiển</span><span data-nav="new">Phiên mới</span><span data-nav="list">Phiên</span><span>Hỏi đáp AI</span></div>
+  <div data-page="job"><div class="main"><h2>Chọn vai trò mục tiêu</h2><div class="box job" id="job1">Lập trình viên Frontend<span class="sub">1410 câu hỏi</span><div class="pick" id="pick"></div></div><div class="box job">Lập trình viên Full Stack<span class="sub">1405 câu hỏi</span></div><div class="box job">Nhà khoa học dữ liệu<span class="sub">25 câu hỏi</span></div></div></div>
+  <div data-page="room"><div class="main"><div class="ai"><i class="bot"></i>AI Interviewer</div><div class="q">Event listener trong JavaScript là gì?</div><div class="box" style="margin-top:26px;padding:26px 30px"><span class="sub">Câu trả lời của bạn</span><div class="wave"></div></div></div></div>
+  <div data-page="feedback"><div class="main"><h2>Nhận xét</h2><div class="box crit">Technical Accuracy<b>TRUNG BÌNH</b></div><div class="box crit">Design &amp; Trade-offs<b class="low">YẾU</b></div><div class="box" id="miss"><b>Thiếu:</b> breakpoints phổ biến, meta viewport, ưu tiên <span style="white-space:nowrap">mobile-first</span></div></div></div>
+  <div data-page="score"><div class="main"><h2>Điểm trung bình</h2><div id="score"><b id="n">4.8</b><span>/10</span></div><div id="track"><i></i></div><div class="sub" style="font-size:50px">5 câu đã trả lời</div></div></div>
+</div>
+<div class="screen ph" data-kind="phone" data-at="8.9,-1.1,2.6"><div class="ai"><i class="bot"></i>AI Interviewer</div><div class="q">Event listener trong JavaScript là gì?</div><div class="wave"></div><div id="mic"><span class="m"></span><div id="rec"><span class="m"></span></div></div><div id="state">Bấm để trả lời</div><div id="live">Đang ghi âm</div></div>
+<script src="build/stage.js"></script><script>
 // Words (some shortened) and numbers come from a recorded session in the app; the screens are redrawn so they can be read in a small frame.
-document.getElementById('wave').innerHTML = '<i></i>'.repeat(24);
-document.fonts.load('700 60px Nunito', 'a đ ư ế').then(() => {
-  step(1, 0, 3.2); step(2, 3.2, 7); step(3, 7, 11); step(4, 11, 14);
-  tl.fromTo('.job', { opacity: 0, x: 60 }, { opacity: 1, x: 0, duration: 0.5, stagger: 0.12 }, 0.35);
-  tl.fromTo('#cursor', { x: 120, y: 120, opacity: 0 }, { x: -60, y: -240, opacity: 1, duration: 1, ease: 'power2.inOut' }, 0.9).to('#cursor', { scale: 0.8, duration: 0.12, yoyo: true, repeat: 1 }, 1.95).to('#pick', { opacity: 1, duration: 0.25 }, 2.05);
-  tl.fromTo('#rec', { opacity: 0, y: 40 }, { opacity: 1, y: 0, duration: 0.5 }, 4.1);
-  document.querySelectorAll('#wave i').forEach((bar, i) => { for (let k = 0; k < 9; k++) tl.to(bar, { scaleY: 0.15 + 0.85 * Math.abs(Math.sin(i * 1.7 + k * 2.3)), duration: 0.24, ease: 'sine.inOut' }, 4.5 + k * 0.24); });
-  tl.fromTo('.crit', { opacity: 0, x: 60 }, { opacity: 1, x: 0, duration: 0.55, stagger: 0.3 }, 7.4).fromTo('.crit b', { scale: 0.7, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.45, stagger: 0.3, ease: 'back.out(1.8)' }, 7.8).fromTo('#miss', { opacity: 0, y: 40 }, { opacity: 1, y: 0, duration: 0.55 }, 8.6);
-  const v = { n: 0 }; tl.fromTo(v, { n: 0 }, { n: 4.8, duration: 1.1, ease: 'power2.out', onUpdate: () => { document.getElementById('n').textContent = v.n.toFixed(1); } }, 11.4).fromTo('#track i', { scaleX: 0 }, { scaleX: 1, duration: 1.1, ease: 'power2.out' }, 11.4);
-  done('invera');
-});
+const $ = (s) => document.querySelector(s), $$ = (s) => [...document.querySelectorAll(s)], { seg, pop, show, icon, pages } = stage;
+$$('.bot').forEach((e) => { e.innerHTML = icon('spark'); }); $$('.m').forEach((e) => { e.innerHTML = icon('mic'); }); $('#pick').innerHTML = icon('check');
+$$('.wave').forEach((w) => { w.innerHTML = '<i></i>'.repeat(w.closest('.ph') ? 17 : 26); });
+const L = 14, PICK = 3.1, REC = 5.3, STOP = 7.7, plan = [[0, 'job'], [4.1, 'room'], [7.6, 'feedback'], [10.7, 'score'], [13.2, 'job']], nav = { job: 'new', room: 'list', feedback: 'list', score: 'home' };
+stage.play({ id: 'invera', length: L,
+  beats: [
+    { from: 0, to: 1.6, cam: [1, 2.2, 27.5], aim: [4.2, 0], turn: -.22, title: 'Practice<br>job<br>interviews' },
+    { from: 2.4, to: 4, cam: [1, 1.6, 21.5], aim: [2.8, .5], turn: .06, aside: 3, title: 'Pick a job' },
+    { from: 4.8, to: 7.3, cam: [6.4, .2, 23], aim: [5.4, -.9], turn: -.12, title: 'Answer<br>out loud' },
+    { from: 8.1, to: 10.4, cam: [1, 1.6, 21.5], aim: [2.8, .5], turn: .06, aside: 3, title: 'Feedback on<br>every answer' },
+    { from: 11.2, to: 12.9, cam: [2, 1.6, 21.5], aim: [2.8, .5], turn: -.08, aside: 3, title: 'Track your<br>score' },
+  ],
+  taps: [{ on: '#job1', at: PICK }, { on: '#mic', at: REC }],
+  draw(t) {
+    pages($('[data-kind=tablet]'), plan, t);
+    const on = nav[plan.findLast(([at]) => at <= t)[1]]; $$('.side [data-nav]').forEach((e) => e.classList.toggle('on', e.dataset.nav === on));
+    $('#pick').style.opacity = t < 13 ? seg(t, PICK, PICK + .2) : 0;
+    const rec = Math.min(seg(t, REC, REC + .2), 1 - seg(t, STOP, STOP + .3));
+    $('#rec').style.opacity = rec; $('#live').style.opacity = Math.max(0, rec * 2 - 1); $('#state').style.opacity = Math.max(0, 1 - rec * 2);
+    $$('.wave').forEach((w) => [...w.children].forEach((b, i) => { b.style.transform = `scaleY(${.08 + rec * .85 * Math.abs(Math.sin(i * 1.7 + t * 5) * Math.sin(i * .6 - t * 3.1))})`; }));
+    $$('.crit').forEach((e, i) => show(e, seg(t, 7.9 + i * .3, 8.5 + i * .3))); show($('#miss'), seg(t, 8.7, 9.3));
+    const n = seg(t, 11, 12.2); $('#n').textContent = (4.8 * n).toFixed(1); $('#track i').style.transform = `scaleX(${n})`;
+  } });
 </script></body></html>

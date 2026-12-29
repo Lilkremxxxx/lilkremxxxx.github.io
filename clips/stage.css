@@ -1,0 +1,16 @@
+/* Shared by the 3D clips. Every frame is drawn from the time alone, so nothing may move by itself. */
+*, *::before, *::after { transition: none !important; animation: none !important; }
+#root { color: #f6f8f7; background: radial-gradient(46% 60% at 96% 0%, var(--glow-a), transparent), radial-gradient(60% 80% at 40% 112%, var(--glow-b), transparent), var(--ground); }
+#screens, #gl { position: absolute; inset: 0; width: 1200px; height: 600px; }
+#words { position: absolute; left: 40px; top: 0; width: 440px; height: 600px; }
+#words > div { position: absolute; inset: 0; display: flex; align-items: center; }
+#words h1 { font-size: 70px; line-height: 1.1; letter-spacing: -.02em; font-weight: 800; }
+/* Screens are laid out in CSS pixels of the device and drawn as part of the 3D scene. */
+.screen { position: absolute; left: 0; top: 0; overflow: hidden; font: 700 30px/1.3 "Nunito"; white-space: nowrap; }
+.screen[data-kind="tablet"] { width: 1024px; height: 768px; }
+.screen[data-kind="phone"] { width: 404px; height: 836px; border-radius: 47px; }
+.screen[data-kind="sheet"] { width: 1024px; height: 640px; border-radius: 30px; }
+.screen[data-kind="card"] { width: 440px; height: 560px; border-radius: 36px; }
+[data-page] { position: absolute; inset: 0; }
+.finger { position: absolute; left: 0; top: 0; width: 78px; height: 78px; margin: -39px; border-radius: 50%; background: rgba(120, 140, 160, .42); box-shadow: 0 0 0 3px rgba(255, 255, 255, .9), 0 8px 24px rgba(0, 0, 0, .35); }
+.ic { width: 1.2em; height: 1.2em; flex: none; }
