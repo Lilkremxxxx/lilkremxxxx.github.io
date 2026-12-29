@@ -248,7 +248,7 @@ function renderAbout() {
 
 function renderProjects() {
   const projects = state.content.projects;
-  $('#project').innerHTML = `
+  return draw('project', `
     <h2 class="section-title" data-reveal="head">${esc(t(projects.title))}</h2>
     <div class="projects">
       ${(projects.items || []).map((project, index) => {
@@ -276,7 +276,7 @@ function renderProjects() {
           <span class="project__shade" aria-hidden="true"></span>
         </article>`;
       }).join('')}
-    </div>`;
+    </div>`);
 }
 
 function renderPapers() {
