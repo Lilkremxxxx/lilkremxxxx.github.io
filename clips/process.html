@@ -11,7 +11,7 @@
 #foot { position: absolute; left: 36px; top: 342px; width: 1088px; height: 112px; display: flex; align-items: center; justify-content: space-between; font-size: 58px; font-weight: 800; }
 #foot div { position: relative; width: 520px; height: 84px; } #foot div span { position: absolute; right: 0; top: 0; height: 84px; padding: 0 38px; border-radius: 22px; display: grid; place-items: center; font-size: 60px; white-space: nowrap; opacity: 0; }
 #no { background: #ff6b76; color: #2a0b10; } #go { background: #bdff00; color: #0d1117; }
-</style></head><body><div id="root" data-composition-id="process" data-start="0" data-duration="13" data-width="1200" data-height="600">
+</style></head><body><div id="root" data-composition-id="process" data-start="0" data-duration="15.6" data-width="1920" data-height="960">
 <div class="step" id="step1"><i>1</i>See which stage you are in</div>
 <div class="step" id="step2"><i>2</i>Find what is still missing</div>
 <div class="step" id="step3"><i>3</i>Close the gaps, then decide</div>
@@ -31,27 +31,27 @@ names.forEach((name) => view.insertAdjacentHTML('beforeend', `<div class="name">
 document.fonts.load('800 50px Nunito').then(() => {
   const dots = document.querySelectorAll('.dot'), labels = document.querySelectorAll('.name');
   const caption = (n, start, end) => tl.fromTo(`#step${n}`, { opacity: 0, y: 26 }, { opacity: 1, y: 0, duration: 0.5 }, start).to(`#step${n}`, { opacity: 0, y: -26, duration: 0.35, ease: 'power2.in' }, end - 0.35);
-  step(1, 0, 5); caption(2, 5, 8.6); caption(3, 8.6, 13);
+  step(1, 0, 7.6); caption(2, 7.6, 11.2); caption(3, 11.2, 15.6);
   // The light moves along the rail at one steady pace and each stage lights up as it arrives.
-  const at = (i) => 0.8 + i * 0.36;
+  const at = (i) => 0.7 + i * 0.72;
   tl.fromTo('#rail i', { scaleX: 0 }, { scaleX: 0.7, duration: at(7) - at(0), ease: 'none' }, at(0));
   names.forEach((_, i) => {
-    tl.fromTo(dots[i], { '--on': 0, color: '#a9bccd' }, { '--on': 1, color: '#0d1117', duration: 0.3, ease: 'power2.out' }, at(i) - 0.08);
-    tl.fromTo(labels[i], { opacity: 0, y: 22 }, { opacity: 1, y: 0, duration: 0.2, ease: 'power2.out' }, at(i));
-    if (i < 7) tl.to(labels[i], { opacity: 0, y: -22, duration: 0.16, ease: 'power1.in' }, at(i + 1) - 0.12);
+    tl.fromTo(dots[i], { '--on': 0, color: '#a9bccd' }, { '--on': 1, color: '#0d1117', duration: 0.4, ease: 'power2.out' }, at(i) - 0.1);
+    tl.fromTo(labels[i], { opacity: 0, y: 22 }, { opacity: 1, y: 0, duration: 0.32, ease: 'power2.out' }, at(i));
+    if (i < 7) tl.to(labels[i], { opacity: 0, y: -22, duration: 0.2, ease: 'power1.in' }, at(i + 1) - 0.22);
   });
   tl.set('#halo', { left: left(7) - 16 }, 0).fromTo('#halo', { opacity: 0, scale: 1.5 }, { opacity: 1, scale: 1, duration: 0.5 }, at(7) + 0.15);
   tl.to('#halo', { scale: 1.12, duration: 0.4, ease: 'sine.inOut', yoyo: true, repeat: 1 }, at(7) + 0.65);
-  tl.fromTo('#view2', { opacity: 0, x: 70 }, { opacity: 1, x: 0, duration: 0.7 }, 5);
-  tl.fromTo('.row', { opacity: 0, x: 60 }, { opacity: 1, x: 0, duration: 0.6, stagger: 0.18 }, 5.3);
-  tl.fromTo('.miss', { opacity: 0, scale: 0.8 }, { opacity: 1, scale: 1, duration: 0.45, stagger: 0.28, ease: 'back.out(1.6)' }, 5.9);
-  tl.fromTo('#foot', { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.5 }, 6.7).fromTo('#no', { opacity: 0, scale: 0.8 }, { opacity: 1, scale: 1, duration: 0.45, ease: 'back.out(1.6)' }, 7.1);
+  tl.fromTo('#view2', { opacity: 0, x: 70 }, { opacity: 1, x: 0, duration: 0.7 }, 7.6);
+  tl.fromTo('.row', { opacity: 0, x: 60 }, { opacity: 1, x: 0, duration: 0.6, stagger: 0.18 }, 7.9);
+  tl.fromTo('.miss', { opacity: 0, scale: 0.8 }, { opacity: 1, scale: 1, duration: 0.45, stagger: 0.28, ease: 'back.out(1.6)' }, 8.5);
+  tl.fromTo('#foot', { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.5 }, 9.3).fromTo('#no', { opacity: 0, scale: 0.8 }, { opacity: 1, scale: 1, duration: 0.45, ease: 'back.out(1.6)' }, 9.7);
   document.querySelectorAll('.row').forEach((row, i) => {
-    tl.to(row.querySelector('.miss'), { opacity: 0, y: -18, duration: 0.25, ease: 'power2.in' }, 9.1 + i * 0.5);
-    tl.fromTo(row.querySelector('.good'), { opacity: 0, y: 18 }, { opacity: 1, y: 0, duration: 0.45, ease: 'back.out(1.5)' }, 9.32 + i * 0.5);
+    tl.to(row.querySelector('.miss'), { opacity: 0, y: -18, duration: 0.25, ease: 'power2.in' }, 11.7 + i * 0.5);
+    tl.fromTo(row.querySelector('.good'), { opacity: 0, y: 18 }, { opacity: 1, y: 0, duration: 0.45, ease: 'back.out(1.5)' }, 11.92 + i * 0.5);
   });
-  tl.to('#no', { opacity: 0, y: -20, duration: 0.25, ease: 'power2.in' }, 10.7).fromTo('#go', { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.5, ease: 'back.out(1.5)' }, 10.92);
-  tl.to('#view2', { opacity: 0, duration: 0.35, ease: 'power1.in' }, 12.65);
+  tl.to('#no', { opacity: 0, y: -20, duration: 0.25, ease: 'power2.in' }, 13.3).fromTo('#go', { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.5, ease: 'back.out(1.5)' }, 13.52);
+  tl.to('#view2', { opacity: 0, duration: 0.35, ease: 'power1.in' }, 15.25);
   done('process');
 });
 </script></body></html>
