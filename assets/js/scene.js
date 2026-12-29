@@ -753,7 +753,7 @@ export async function startScene(canvas, { reducedMotion = false } = {}) {
     // The tunnel and the field never swap in plain sight: one dims, then the other comes up.
     const leaving = state.host !== state.nextHost;
     if (leaving || state.fade < 1) {
-      state.fade = Math.min(Math.max(state.fade + dt / (leaving ? -0.32 : 0.6), 0), 1);
+      state.fade = Math.min(Math.max(state.fade + dt / (leaving ? -0.32 : 1), 0), 1);
       if (leaving && state.fade === 0) state.host = state.nextHost;
       canvas.style.opacity = state.fade === 1 ? '' : state.fade.toFixed(3);
     }
@@ -891,6 +891,7 @@ export async function startScene(canvas, { reducedMotion = false } = {}) {
       if (!host === !state.host || getComputedStyle(canvas).opacity === '0') state.host = host;
       else canvas.style.transition = 'none';
     },
+    warm: (name) => void shapeBuffer(name),
     // Time-based morph (route changes).
     setShape(name, { duration } = {}) {
       if (name === state.shape && state.mode !== 'scrub') return;

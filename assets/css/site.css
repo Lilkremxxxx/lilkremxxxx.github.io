@@ -270,6 +270,15 @@ main {
   display: none;
 }
 
+/* Laid out ahead of its opening (onStop in site.js), out of sight and out of reach. */
+.view.is-ready[hidden] {
+  display: block;
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  visibility: hidden;
+}
+
 .section {
   width: min(calc(100% - 2 * var(--gutter)), var(--content-max));
   margin-inline: auto;
@@ -289,6 +298,22 @@ main {
   max-width: 58ch;
   color: var(--text-2);
   font-size: clamp(1.02rem, 0.98rem + 0.2vw, 1.15rem);
+}
+
+/* While a page fades in, its glass has nothing to blur (a see-through parent hides the backdrop), yet it costs a pass per
+   card on every frame. It is off until the page rests, then comes in softly. */
+.view .lens {
+  transition: backdrop-filter 0.45s var(--ease-out);
+}
+
+/* Drawn once and scaled as a picture; without this every frame of the zoom draws all the text again. */
+.view.is-arriving {
+  will-change: transform, opacity;
+}
+
+.view.is-arriving .lens {
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
 }
 
 /* The point cloud runs right behind these cards. Their glass dims and softens it, so it can stay bright around them. */

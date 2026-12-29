@@ -613,23 +613,25 @@ async function swapView(nextName) {
   // Through the ring the last panel has faded already, and the new page comes from the depth instead of from below.
   const through = state.leaving;
   if (motion && current && !through) {
-    await gsap.to(current, { autoAlpha: 0, y: -10, filter: 'blur(4px)', duration: 0.18, ease: 'power2.in' });
+    await gsap.to(current, { autoAlpha: 0, y: -10, duration: 0.18, ease: 'power2.in' });
     gsap.set(current, { clearProps: 'all' });
   }
   $$('.view').forEach((view) => {
     view.hidden = view !== next;
+    view.classList.toggle('is-arriving', motion && view === next);
   });
   $('#site-footer').hidden = nextName === 'home';
   window.scrollTo(0, 0);
   if (motion) {
     // The offset starts on the next frame, so the scroll to a section measures the page at rest.
     gsap.set(next, { autoAlpha: 0 });
+    const arrive = { autoAlpha: 1, clearProps: 'all', immediateRender: false, onComplete: () => next.classList.remove('is-arriving') };
     if (through) {
       const transformOrigin = () => `50% ${window.scrollY + window.innerHeight / 2 - next.offsetTop}px`;
-      gsap.fromTo(next, { autoAlpha: 0, scale: 0.93, transformOrigin }, { autoAlpha: 1, scale: 1, transformOrigin, duration: 0.9, ease: 'power3.out', clearProps: 'all', immediateRender: false });
+      gsap.fromTo(next, { autoAlpha: 0, scale: 0.93, transformOrigin }, { ...arrive, scale: 1, transformOrigin, duration: 0.7, ease: 'power3.out' });
       return;
     }
-    gsap.fromTo(next, { autoAlpha: 0, y: 16, filter: 'blur(6px)' }, { autoAlpha: 1, y: 0, filter: 'blur(0px)', duration: 0.5, ease: 'expo.out', clearProps: 'all', immediateRender: false });
+    gsap.fromTo(next, { autoAlpha: 0, y: 16 }, { ...arrive, y: 0, duration: 0.5, ease: 'expo.out' });
   }
 }
 
@@ -679,10 +681,8 @@ async function handleRoute({ initial = false } = {}) {
     const wasAbout = previous?.name === 'about';
     await swapView('about');
     // Reveals are measured against the visible page, so they are armed on the first visit, not at boot.
-    if (!state.aboutArmed) {
-      state.aboutArmed = true;
-      setupReveals();
-    } else if (!wasAbout) ScrollTrigger?.refresh();
+    if (!state.aboutArmed) armReveals(route.section);
+    else if (!wasAbout) gsap?.delayedCall(ARRIVAL_S, () => ScrollTrigger?.refresh());
     scrollToSection(route.section === 'about' ? null : route.section, wasAbout);
     state.scene?.setCalm(false);
     state.readingScene = false;
@@ -728,9 +728,11 @@ function leaveTunnel(href) {
   if (!motion || !tunnel || isFlat()) return navigate(href);
   if (state.leaving) return undefined;
   state.leaving = true;
-  gsap.fromTo('.stop--end', { opacity: 1, scale: 1 }, { opacity: 0, scale: 1.35, duration: 0.45, ease: 'power1.in' });
-  gsap.to(tunnel, { dive: 1.8, duration: 1.4, ease: 'power1.in', overwrite: true });
-  return gsap.delayedCall(0.5, () => {
+  // Already moving on the first frame, then faster: a start from zero reads as a delay after the click.
+  const ease = (p) => p * (0.4 + 0.6 * p);
+  gsap.fromTo('.stop--end', { opacity: 1, scale: 1 }, { opacity: 0, scale: 1.35, duration: 0.38, ease });
+  gsap.to(tunnel, { dive: 1.8, duration: 1.3, ease, overwrite: true });
+  return gsap.delayedCall(0.4, () => {
     // Another link may have been used during the flight.
     if (state.route.name === 'home') navigate(href);
     state.leaving = false;
@@ -882,6 +884,14 @@ function startSceneWhenIdle() {
       setRouteScene(READING_FOCUS[state.route?.name] || READING_FOCUS.blog);
     }
     root.classList.add('scene-ready');
+    // Shapes take 10-20 ms each to compute: done here one at a time, or the first visit to a section pays for it.
+    const shapes = [...new Set($$('[data-shape]').map((section) => section.dataset.shape))];
+    const warm = () => {
+      if (!shapes.length) return;
+      controller.warm(shapes.pop());
+      idle(warm);
+    };
+    if (motion) setTimeout(() => idle(warm), 3000);
   };
   const idle = window.requestIdleCallback || ((callback) => setTimeout(callback, 200));
   idle(() => begin().catch(() => {}), { timeout: 1500 });
@@ -950,12 +960,12 @@ const REVEALS = {
     }).to(dot, { y: travel }, 0).fromTo($('.timeline__fill', section), { scaleY: 0 }, { scaleY: () => travel() / $('.timeline__fill', section).offsetHeight }, 0);
   },
   // Cards stick and pile up (site.css); the one behind steps back while the next one slides over it.
-  project: (add, section) => {
+  project: (add, section, seen) => {
     const cards = $$('.project', section);
     cards.forEach((card, index) => {
       window.ScrollTrigger.create({ trigger: card, start: 'top 62%', toggleClass: 'is-on' });
       // One wave from top to bottom, tied to the scroll, so nothing pops in on its own.
-      gsap.from($$('.project__name, .project__role, .meta, .project__cover, .project__repo, .project__facts li, .project__bullets li, .project__stack', card), {
+      if (!seen(card)) gsap.from($$('.project__name, .project__role, .meta, .project__cover, .project__repo, .project__facts li, .project__bullets li, .project__stack', card), {
         y: 70, opacity: 0, stagger: 0.12, ease: 'power2.out', scrollTrigger: { trigger: card, start: 'top 95%', end: 'top 45%', scrub: 0.8 }
       });
       const next = cards[index + 1];
@@ -981,11 +991,37 @@ const REVEALS = {
   }
 };
 
-function setupReveals(ids = Object.keys(REVEALS)) {
+const ARRIVAL_S = 1.1; // a page has come to rest by then
+
+// First visit: measuring every section at once froze the page in the middle of the flight, so only the section being
+// opened is armed at that moment. The others follow one by one after the arrival.
+function armReveals(first) {
+  setupReveals([first], { alone: true });
+  const rest = Object.keys(REVEALS);
+  const next = () => {
+    if (state.route?.name !== 'about') return; // left early: the next visit starts over
+    const id = rest.find((name) => !state.revealCtx[name] && !document.getElementById(name).hidden);
+    if (!id) {
+      state.aboutArmed = true;
+      // Project cards above were measured while stuck to the top; a full refresh measures from the start of the page.
+      window.ScrollTrigger?.refresh();
+      return;
+    }
+    setupReveals([id], { alone: true, late: true });
+    gsap.delayedCall(0.08, next);
+  };
+  gsap?.delayedCall(ARRIVAL_S, next);
+}
+
+// alone: measure only these sections. late: the page is already being read, so what is on screen or above stays as it is.
+function setupReveals(ids = Object.keys(REVEALS), { alone = false, late = false } = {}) {
   if (!motion || !window.ScrollTrigger || state.route?.name !== 'about') return;
   gsap.registerPlugin(window.ScrollTrigger);
   // The mobile URL bar resizes the viewport while scrolling; re-measuring every trigger then causes jank.
   window.ScrollTrigger.config({ ignoreMobileResize: true });
+  // ScrollTrigger remembers the scroll position of the page just left until the next scroll event; a full refresh would clear that.
+  if (alone) window.ScrollTrigger.getScrollFunc(window)(window.scrollY);
+  const seen = (el) => late && el.getBoundingClientRect().top < window.innerHeight;
   ids.forEach((id) => {
     state.revealCtx[id]?.revert();
     delete state.revealCtx[id];
@@ -994,15 +1030,16 @@ function setupReveals(ids = Object.keys(REVEALS)) {
     state.revealCtx[id] = gsap.context(() => {
       const add = (targets, vars, trigger, start = 'top 82%') => {
         const nodes = [].concat(targets).filter(Boolean);
-        if (!nodes.length || !trigger) return;
+        if (!nodes.length || !trigger || seen(trigger)) return;
         gsap.from(nodes, { ...vars, scrollTrigger: { trigger, start, once: true } });
       };
       const head = $('[data-reveal="head"]', section);
       add(head, { y: 32, opacity: 0, duration: 0.9, ease: 'expo.out' }, head);
-      REVEALS[id](add, section);
+      REVEALS[id](add, section, seen);
     }, section);
   });
-  window.ScrollTrigger.refresh();
+  if (alone) window.ScrollTrigger.getAll().filter((trigger) => ids.includes(trigger.trigger?.closest('section')?.id)).forEach((trigger) => trigger.refresh());
+  else window.ScrollTrigger.refresh();
 }
 
 // ---------------------------------------------------------------- Events
@@ -1109,7 +1146,12 @@ const showcase = createShowcase($('#showcase'), {
   // The address follows the stop, so a link can be shared and Back returns to the same product.
   onStop(index) {
     if (state.route?.name !== 'home') return;
-    const id = showcaseItems()[index - 1]?.id;
+    const items = showcaseItems();
+    const id = items[index - 1]?.id;
+    // Resting at the links to the other pages: lay the next page out now, unseen, so the flight does not wait for it.
+    clearTimeout(state.readyTimer);
+    if (index > items.length) state.readyTimer = setTimeout(() => $('#view-about').classList.add('is-ready'), 500);
+    else $('#view-about').classList.remove('is-ready');
     history.replaceState(history.state, '', id ? `/${location.search}#${id}` : `/${location.search}`);
   }
 });
