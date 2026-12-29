@@ -1225,8 +1225,8 @@ async function boot() {
   });
   await handleRoute({ initial: true });
 
-  // SplitText measures lines, so wait (briefly) for the display font.
-  await Promise.race([document.fonts?.ready, new Promise((resolve) => setTimeout(resolve, 600))]);
+  // SplitText measures lines, and letters must not change shape while they move, so wait for the display font.
+  await Promise.race([document.fonts?.ready, new Promise((resolve) => setTimeout(resolve, 1500))]);
   intro = playHeroIntro();
   if (state.route?.name === 'about') window.ScrollTrigger?.refresh();
   // Building the 3D scene blocks the page for a moment, so it waits until the text has come to rest.
