@@ -361,12 +361,6 @@ main {
   box-shadow: 0 0 0 1px var(--glass-line-strong), 0 30px 70px -30px rgba(0, 0, 0, 0.9);
 }
 
-.stop__demo figcaption {
-  margin-top: 0.5rem;
-  color: var(--text-3);
-  font-size: 0.85rem;
-}
-
 .stop__kind {
   color: var(--blue-soft);
   font-weight: 700;
@@ -1600,8 +1594,7 @@ main {
     gap: 0.5rem;
   }
 
-  .stop__stack,
-  .stop__demo figcaption {
+  .stop__stack {
     display: none;
   }
 
@@ -1632,8 +1625,7 @@ main {
   }
 
   /* The mark needs the room above the clip; the same facts are on /project. */
-  .stop__stack,
-  .stop__demo figcaption {
+  .stop__stack {
     display: none;
   }
 

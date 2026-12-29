@@ -26,7 +26,6 @@ const ctaFields = [
 // Showcase stop on the home page, shared by projects and AI skills.
 const demoFields = [
   { key: 'video', label: 'Demo clip', type: 'url', hint: 'An .mp4 about 2:1, with a cover of the same name in .webp next to it, e.g. /assets/demo/finstar.mp4. An image link also works.' },
-  { key: 'caption', label: 'Line under the clip', type: 'i18n' },
   { key: 'shape', label: '3D mark', type: 'text', hint: 'market, mic, voice, deck, rewrite, review, process, network, helix or galaxy' }
 ];
 
@@ -68,7 +67,7 @@ const SECTIONS = {
       {
         key: 'items', label: 'Projects', type: 'repeat', itemName: 'project',
         itemTitle: (item) => item.name,
-        blank: () => ({ name: '', url: '', badge: '', role: '', period: '', stack: [], postUrl: '', liveUrl: '', shape: '', video: '', caption: { en: '', vn: '' }, bullets: [{ en: '', vn: '' }] }),
+        blank: () => ({ name: '', url: '', badge: '', role: '', period: '', stack: [], postUrl: '', liveUrl: '', shape: '', video: '', bullets: [{ en: '', vn: '' }] }),
         fields: [
           { key: 'name', label: 'Name', type: 'text', half: true },
           { key: 'badge', label: 'Badge', type: 'text', half: true, hint: 'e.g. Current. Leave empty for none.' },
@@ -101,7 +100,7 @@ const SECTIONS = {
       {
         key: 'items', label: 'Skills', type: 'repeat', itemName: 'skill',
         itemTitle: (item) => item.name,
-        blank: () => ({ name: '', url: '', summary: { en: '', vn: '' }, shape: '', video: '', caption: { en: '', vn: '' } }),
+        blank: () => ({ name: '', url: '', summary: { en: '', vn: '' }, shape: '', video: '' }),
         fields: [
           { key: 'name', label: 'Name', type: 'text' },
           { key: 'url', label: 'Repository', type: 'url' },

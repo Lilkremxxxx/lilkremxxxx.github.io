@@ -64,7 +64,6 @@ export const SITE_DEFAULTS = {
         liveUrl: '',
         shape: 'market',
         video: '/assets/demo/finstar.mp4',
-        caption: { en: 'Real numbers from the FinSTAR web app, redrawn larger', vn: 'Số liệu thật từ web FinSTAR, vẽ lại cho to' },
         badge: '',
         role: 'Tech Lead / AI Engineer',
         period: 'Sep 2026 – Dec 2026',
@@ -84,7 +83,6 @@ export const SITE_DEFAULTS = {
         liveUrl: 'https://invera.pp.ua',
         shape: 'mic',
         video: '/assets/demo/invera.mp4',
-        caption: { en: 'Real session from the app, redrawn larger', vn: 'Phiên dùng thật trong ứng dụng, vẽ lại cho to' },
         badge: '',
         role: 'Tech Lead / AI Engineer',
         period: 'Jan 2026 – Jun 2026',
@@ -103,7 +101,6 @@ export const SITE_DEFAULTS = {
         liveUrl: '',
         shape: 'voice',
         video: '/assets/demo/verba.mp4',
-        caption: { en: 'Real session from the app, redrawn larger', vn: 'Phiên dùng thật trong ứng dụng, vẽ lại cho to' },
         badge: '',
         role: 'AI Engineer',
         period: 'Jan 2026 – Apr 2026',
@@ -121,7 +118,6 @@ export const SITE_DEFAULTS = {
         liveUrl: '',
         shape: 'deck',
         video: '/assets/demo/deck.mp4',
-        caption: { en: 'The real interface with sample data', vn: 'Giao diện thật với dữ liệu mẫu' },
         badge: '',
         role: 'Personal project',
         period: 'Dec 2026',
@@ -149,24 +145,21 @@ export const SITE_DEFAULTS = {
         url: 'https://github.com/Lilkremxxxx/Bang-Skills/tree/main/skills/bang-humanizer',
         summary: { en: 'Rewrites AI-sounding text so it reads naturally, in English or Vietnamese. Numbers, names and quotes stay as they are.', vn: 'Viết lại văn bản có giọng AI cho tự nhiên, tiếng Anh hoặc tiếng Việt. Số liệu, tên và trích dẫn giữ nguyên.' },
         shape: 'rewrite',
-        video: '/assets/demo/humanizer.mp4',
-        caption: { en: 'The worked example from the skill', vn: 'Ví dụ mẫu có sẵn trong skill' }
+        video: '/assets/demo/humanizer.mp4'
       },
       {
         name: 'Bang-Reviewer-Report',
         url: 'https://github.com/Lilkremxxxx/Bang-Skills/tree/main/skills/bang-reviewer-report',
         summary: { en: 'Checks, scores and corrects theses, reports and paper drafts written in LaTeX, Word or Markdown.', vn: 'Soát, chấm điểm và sửa luận văn, báo cáo, bản thảo paper viết bằng LaTeX, Word hoặc Markdown.' },
         shape: 'review',
-        video: '/assets/demo/reviewer.mp4',
-        caption: { en: 'Sample draft; both issue counts come from its check script', vn: 'Bản nháp mẫu; số lỗi trước và sau đều do script soát lỗi đếm' }
+        video: '/assets/demo/reviewer.mp4'
       },
       {
         name: 'Bang-process',
         url: 'https://github.com/Lilkremxxxx/Bang-Skills/tree/main/skills/bang-process',
         summary: { en: 'Takes a website, app or AI product from idea to maintenance in 11 stages: what is missing and what to do next.', vn: 'Quy trình 11 bước đưa web, app hoặc sản phẩm AI từ ý tưởng tới vận hành: còn thiếu gì, nên làm gì tiếp.' },
         shape: 'process',
-        video: '/assets/demo/process.mp4',
-        caption: { en: 'Illustrated example; the stages and checks come from the skill', vn: 'Ví dụ minh họa; các bước và điều kiện lấy từ skill' }
+        video: '/assets/demo/process.mp4'
       }
     ]
   },

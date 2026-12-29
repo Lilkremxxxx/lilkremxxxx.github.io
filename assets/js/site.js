@@ -99,7 +99,7 @@ function demoHtml(item) {
   const media = /\.(mp4|webm)$/i.test(src)
     ? `<video src="${attr(src)}" poster="${attr(src.replace(/\.\w+$/, '.webp'))}" muted loop playsinline tabindex="0" preload="none" width="1200" height="600" aria-label="${attr(`${item.name} demo`)}"></video>`
     : `<img src="${attr(src)}" alt="${attr(`${item.name} demo`)}" loading="lazy" width="1200" height="600">`;
-  return `<figure class="stop__demo">${media}${t(item.caption) ? `<figcaption>${esc(t(item.caption))}</figcaption>` : ''}</figure>`;
+  return `<figure class="stop__demo">${media}</figure>`;
 }
 
 // One box per tool; its commands stay hidden until the box is pressed.
