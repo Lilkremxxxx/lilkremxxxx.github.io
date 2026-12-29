@@ -6,7 +6,7 @@
 .row { display: flex; align-items: center; justify-content: space-between; height: 168px; margin-bottom: 22px; padding: 0 34px; border-radius: 26px; background: #ffffff14; font-size: 50px; } .tag { position: relative; width: 240px; height: 82px; } .tag span { position: absolute; right: 0; top: 0; height: 82px; padding: 0 32px; border-radius: 99px; display: grid; place-items: center; font-size: 42px; font-weight: 800; } .miss { background: #ffc85733; color: #ffd57f; } .good { background: #2ed6a3; color: #06251b; }
 [data-kind="card"] { background: #f7f9fb; color: #14202e; text-align: center; } #ask { position: absolute; left: 0; right: 0; top: 52px; font-size: 56px; font-weight: 800; line-height: 1.15; } .v { position: absolute; left: 32px; right: 32px; top: 232px; height: 136px; border-radius: 28px; display: grid; place-items: center; font-size: 54px; font-weight: 800; } #no { background: #ff6b76; color: #2a0b10; } #go { background: #bdff00; color: #0d1117; }
 #sum { position: absolute; left: 0; right: 0; bottom: 48px; font-size: 38px; line-height: 1.3; color: #55657a; } #sum b { font-size: 64px; color: #14202e; font-weight: 800; }
-</style></head><body><div id="root" data-composition-id="process" data-start="0" data-duration="16.4" data-width="1920" data-height="960"></div>
+</style></head><body><div id="root" data-composition-id="process" data-start="0" data-duration="18.3" data-width="1920" data-height="960"></div>
 <div class="screen" data-kind="tablet" data-at="3.4,.35,0"><div data-page="map"><div class="main"><h2>11 stages</h2><div id="grid"></div></div></div>
   <div data-page="gate"><div class="main"><h2>8. Ready to operate</h2><div class="row">Backup restored<div class="tag"><span class="miss">Missing</span><span class="good">Done</span></div></div><div class="row">Rollback tried<div class="tag"><span class="miss">Missing</span><span class="good">Done</span></div></div><div class="row">Alert received<div class="tag"><span class="miss">Missing</span><span class="good">Done</span></div></div></div></div></div>
 <div class="screen" data-kind="card" data-at="8.7,-1.7,2.4"><div id="ask">Ready to<br>launch?</div><div class="v" id="no">Not yet</div><div class="v" id="go">Your call: go</div><div id="sum"><b id="n"></b><br>checks done</div></div>
@@ -14,23 +14,23 @@
 // Stage names and the three conditions of gate 8 are those of skills/bang-process/SKILL.md; the product is made up.
 const $ = (s) => document.querySelector(s), $$ = (s) => [...document.querySelectorAll(s)], { seg, pop, pages } = stage;
 $('#grid').innerHTML = ['Discovery', 'Requirements', 'UX/UI', 'Architecture', 'Foundation', 'Build', 'Testing', 'Ready to operate', 'Release', 'Monitoring, incidents', 'Maintenance'].map((name, i) => `<div class="s${i === 7 ? ' now' : ''}"><u></u><b>${i + 1}</b><span>${name}</span></div>`).join('');
-const plan = [[0, 'map'], [7.1, 'gate'], [15.5, 'map']], lit = (i) => 1.9 + i * .52, DONE = [10.9, 11.6, 12.3], END = 15.3;
-stage.play({ id: 'process', length: 16.4,
+const plan = [[0, 'map'], [9, 'gate'], [17.4, 'map']], lit = (i) => 2.7 + i * .72, DONE = [12.8, 13.5, 14.2], END = 17.2;
+stage.play({ id: 'process', length: 18.3,
   beats: [
     { from: 0, to: 1.8, cam: [1, 2.2, 27.5], aim: [4.2, 0], turn: -.22, title: 'From idea<br>to launch' },
-    { from: 2.6, to: 6.9, cam: [1, 1.6, 21.5], aim: [2.8, .5], turn: .06, aside: 3.4, title: 'See which<br>stage you<br>are in' },
-    { from: 7.7, to: 9.6, cam: [2, 1.6, 21.5], aim: [2.8, .5], turn: -.06, aside: 3.4, title: 'Find what<br>is missing' },
-    { from: 10.4, to: 12.7, cam: [1.4, 1.6, 21.5], aim: [2.8, .5], turn: 0, aside: 3.4, title: 'Close<br>the gaps' },
-    { from: 13.5, to: 15.2, cam: [5.4, .8, 23], aim: [4.9, -.4], turn: -.12, title: 'Then you<br>decide' },
+    { from: 2.6, to: 8.8, cam: [1, 1.6, 21.5], aim: [2.8, .5], turn: .06, aside: 3.4, title: 'See which<br>stage you<br>are in' },
+    { from: 9.6, to: 11.5, cam: [2, 1.6, 21.5], aim: [2.8, .5], turn: -.06, aside: 3.4, title: 'Find what<br>is missing' },
+    { from: 12.3, to: 14.6, cam: [1.4, 1.6, 21.5], aim: [2.8, .5], turn: 0, aside: 3.4, title: 'Close<br>the gaps' },
+    { from: 15.4, to: 17.1, cam: [5.4, .8, 23], aim: [4.9, -.4], turn: -.12, title: 'Then you<br>decide' },
   ],
   draw(t) {
     pages($('[data-kind=tablet]'), plan, t);
-    $$('.s').forEach((e, i) => { const k = i < 8 && t < 15 ? seg(t, lit(i), lit(i) + .4) : 0; e.querySelector('u').style.opacity = k; e.style.color = k > .5 ? '#0d1117' : ''; });
+    $$('.s').forEach((e, i) => { const k = i < 8 && t < 16.9 ? seg(t, lit(i), lit(i) + .4) : 0; e.querySelector('u').style.opacity = k; e.style.color = k > .5 ? '#0d1117' : ''; });
     $$('.row').forEach((r, i) => {
-      const m = pop(t, 8 + i * .35), d = seg(t, DONE[i], DONE[i] + .25), g = pop(t, DONE[i] + .1), miss = r.querySelector('.miss'), good = r.querySelector('.good');
+      const m = pop(t, 9.9 + i * .35), d = seg(t, DONE[i], DONE[i] + .25), g = pop(t, DONE[i] + .1), miss = r.querySelector('.miss'), good = r.querySelector('.good');
       miss.style.opacity = Math.min(1, m) * (1 - d); miss.style.transform = `scale(${.8 + .2 * m})`; good.style.opacity = Math.min(1, g); good.style.transform = `scale(${.8 + .2 * g})`;
     });
     const live = t < END + .2; $('#n').textContent = `${live ? DONE.filter((at) => at <= t).length : 0}/3`;
-    const go = pop(t, 14) * (1 - seg(t, END, END + .3)); $('#go').style.opacity = Math.min(1, go); $('#go').style.transform = `scale(${.85 + .15 * go})`; $('#no').style.opacity = 1 - Math.min(1, go);
+    const go = pop(t, 15.9) * (1 - seg(t, END, END + .3)); $('#go').style.opacity = Math.min(1, go); $('#go').style.transform = `scale(${.85 + .15 * go})`; $('#no').style.opacity = 1 - Math.min(1, go);
   } });
 </script></body></html>
