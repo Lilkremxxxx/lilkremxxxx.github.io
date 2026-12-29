@@ -94,7 +94,7 @@ export const SITE_DEFAULTS = {
         stack: ['Python', 'FastAPI', 'DeepSeek', 'Vosk', 'MediaPipe'],
         facts: [
           { value: '400+', label: { en: 'registered users', vn: 'người dùng đăng ký' } },
-          { value: '< 300 ms', label: { en: 'p95 latency', vn: 'độ trễ p95' } }
+          { value: '< 300 ms', label: { en: 'p95 latency of speech-to-text', vn: 'độ trễ p95 khi nhận dạng giọng nói' } }
         ],
         bullets: [
           { en: 'AI mock-interview platform with speech-to-text and LLM scoring, with 400+ registered users.', vn: 'Nền tảng phỏng vấn thử bằng AI với chuyển giọng nói thành văn bản và chấm điểm bằng LLM, hơn 400 người dùng đăng ký.' },

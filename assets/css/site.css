@@ -1612,6 +1612,14 @@ main {
     grid-template-columns: minmax(0, 1fr);
   }
 
+  .project__cover {
+    max-width: 560px;
+  }
+
+  .project__facts {
+    flex-wrap: wrap;
+  }
+
   .about__head {
     position: static;
   }
