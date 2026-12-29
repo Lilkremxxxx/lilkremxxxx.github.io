@@ -1698,7 +1698,8 @@ main {
     text-shadow: none;
   }
 
-  .lens:not(.site-nav):not(.dock) {
+  /* Project cards pile up and stay solid, or the text of one shows through the next. */
+  .lens:not(.site-nav):not(.dock):not(.project) {
     -webkit-backdrop-filter: none;
     backdrop-filter: none;
     background: var(--glass-sheen), rgba(12, 15, 20, 0.42);
