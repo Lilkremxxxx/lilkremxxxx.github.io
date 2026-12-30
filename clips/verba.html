@@ -1,5 +1,14 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><link rel="stylesheet" href="common.css"><link rel="stylesheet" href="stage.css"><script src="assets/gsap.min.js"></script><style>
-#root { --ground: #071412; --glow-a: rgba(58, 130, 190, .36); --glow-b: rgba(28, 150, 128, .5); }
+@font-face { font-family: "Literata"; src: url("assets/fonts/literata.woff2") format("woff2"); font-weight: 200 900; }
+#root { background: #11665b; }
+/* Two flat colour fields share the frame; the iPad lives on the left one, the iPhone on the right one. */
+#right { position: absolute; left: 0; top: 0; width: 1300px; height: 600px; background: #ffb48c; }
+.dev { position: absolute; left: 0; top: 0; transform-origin: 0 0; background: #07090a; }
+#pad { width: 1108px; height: 852px; border-radius: 58px; box-shadow: 0 0 0 7px #cfd5d9, 0 0 0 9px #8d979d, 0 26px 60px #0c1a2a55; } #pad > .screen { left: 42px; top: 42px; border-radius: 12px; }
+#tel { width: 438px; height: 870px; border-radius: 64px; box-shadow: 0 0 0 5px #56636a, 0 0 0 7px #2c363b, 0 20px 44px #00000066; } #tel > .screen { left: 17px; top: 17px; }
+#tel::after { content: ""; position: absolute; left: 153px; top: 17px; width: 132px; height: 36px; border-radius: 0 0 18px 18px; background: #07090a; }
+.ttl { position: absolute; left: 0; top: 0; height: 600px; display: flex; align-items: center; font: 700 50px/1.18 "Literata"; letter-spacing: -.02em; color: #123f39; white-space: nowrap; }
+#fly { width: 356px; height: auto; padding: 0; border-radius: 24px; box-shadow: 0 18px 40px #0003; overflow: visible; transform-origin: 0 0; }
 .screen { background: #f6fbf9; color: #12261f; }
 .top { position: absolute; inset: 0 0 auto 0; height: 92px; padding: 0 36px; display: flex; align-items: center; gap: 44px; font-size: 28px; color: #5b7069; background: #fff; border-bottom: 2px solid #dfeae6; } .top b { margin-right: auto; display: flex; align-items: center; gap: 14px; font-size: 38px; font-weight: 800; color: #12261f; } .top b span { display: grid; place-items: center; width: 54px; height: 54px; border-radius: 16px; background: #1fa08c; color: #fff; } .top .on { color: #0c7f6e; }
 .main { position: absolute; inset: 92px 0 0; padding: 30px 36px; } h2 { font-size: 50px; font-weight: 800; line-height: 1.2; margin-bottom: 24px; } .sub { color: #5b7069; } .teal { color: #0c7f6e; }
@@ -12,37 +21,51 @@
 .fi { display: grid; place-items: center; width: 84px; height: 84px; margin-bottom: 18px; border-radius: 22px; background: #dff5ee; color: #1fa08c; font-size: 42px; }
 #bar { height: 22px; margin-top: 22px; border-radius: 11px; background: #dbe8e3; overflow: hidden; } #bar i { display: block; height: 100%; border-radius: 11px; background: #1fa08c; transform-origin: 0 50%; }
 #up { position: absolute; left: 24px; right: 24px; bottom: 112px; height: 104px; border-radius: 26px; display: flex; align-items: center; justify-content: center; gap: 14px; background: #1c8f86; color: #fff; font-size: 40px; } #ok { position: absolute; left: 0; right: 0; bottom: 50px; display: flex; justify-content: center; align-items: center; gap: 10px; font-size: 29px; color: #0c7f6e; }
-</style></head><body><div id="root" data-composition-id="verba" data-start="0" data-duration="13.6" data-width="1920" data-height="960"></div>
-<div class="screen" data-kind="tablet" data-at="3.4,.35,0">
-  <div data-page="home"><div class="main"><h2>Cuộc họp của bạn</h2><div class="box" id="none"><i class="i" data-i="file"></i>Chưa có cuộc họp nào</div></div></div>
-  <div data-page="text"><div class="main"><h2>Bản ghi âm chi tiết</h2><div class="box line"><u></u><span class="teal">00:00</span><span class="say">tất cả các cuộc họp đều có một điểm rất giống nhau</span></div><div class="box line"><u></u><span class="teal">00:31</span><span class="say">cần làm rõ lý do bởi vì họp thì bao giờ nó bao gồm</span></div></div></div>
-  <div data-page="sum"><div class="main"><h2>Tóm tắt cuộc họp</h2><div class="box gist">Tầm quan trọng của việc tổ chức cuộc họp có mục đích rõ ràng</div><div class="tiles"><div class="box tile"><b data-n="15"></b>quyết định</div><div class="box tile"><b data-n="20"></b>đầu việc</div></div></div></div>
-  <div data-page="out"><div class="main" style="padding-top:50px"><div class="box out d"><span class="teal">Quyết định</span>Mọi việc cần làm phải rõ ràng</div><div class="box out t"><span>Đầu việc</span>Chọn thời điểm họp tối ưu</div></div></div>
+</style></head><body><div id="root" data-composition-id="verba" data-start="0" data-duration="13.6" data-width="1920" data-height="960">
+<div class="dev" id="pad"><div class="screen" data-kind="tablet">
+  <div data-page="home"><div class="main"><h2>Your meetings</h2><div class="box" id="none"><i class="i" data-i="file"></i>No meetings yet</div></div></div>
+  <div data-page="text"><div class="main"><h2>Transcript</h2><div class="box line"><u></u><span class="teal">00:00</span><span class="say">All meetings have one thing very much in common</span></div><div class="box line"><u></u><span class="teal">00:31</span><span class="say">Make the reason clear: why are you meeting?</span></div></div></div>
+  <div data-page="sum"><div class="main"><h2>Meeting summary</h2><div class="box gist">Why it matters to run every meeting with a clear purpose</div><div class="tiles"><div class="box tile"><b data-n="15"></b>decisions</div><div class="box tile"><b data-n="20"></b>tasks</div></div></div></div>
+  <div data-page="out"><div class="main" style="padding-top:50px"><div class="box out d"><span class="teal">Decision</span>Every task must be clear</div><div class="box out t"><span>Task</span>Pick the best time to meet</div></div></div>
   <div class="top"><b><span class="i" data-i="mic"></span>Verba</b><span data-nav="home">Dashboard</span><span data-nav="text">Meeting</span></div>
+</div></div>
+<div id="right"></div>
+<div class="dev" id="tel"><div class="screen ph" data-kind="phone"><h2>Upload a new meeting</h2><div class="box"><div class="fi i" data-i="file"></div>How to run a good meeting<span class="sub">19.7 MB, audio</span><div id="bar"><i></i></div></div><div id="up"><span class="i" data-i="upload" style="display:grid"></span>Upload</div><div id="ok"><span class="i" data-i="check" style="display:grid"></span>Upload complete!</div></div></div>
 </div>
-<div class="screen ph" data-kind="phone" data-at="8.9,-1.1,2.6"><h2>Tải lên cuộc họp mới</h2><div class="box"><div class="fi i" data-i="file"></div>Kỹ năng tổ chức cuộc họp<span class="sub">19.7 MB, audio</span><div id="bar"><i></i></div></div><div id="up"><span class="i" data-i="upload" style="display:grid"></span>Tải lên</div><div id="ok"><span class="i" data-i="check" style="display:grid"></span>Tải lên thành công!</div></div>
 <script src="build/stage.js"></script><script>
-// Words (some shortened) and numbers come from one real meeting processed by the app; the screens are redrawn so they can be read in a small frame.
+// The app and the meeting are in Vietnamese: the words are translated (some shortened), the numbers come from one real meeting; the screens are redrawn so they can be read in a small frame.
 const $ = (s) => document.querySelector(s), $$ = (s) => [...document.querySelectorAll(s)], { seg, show, icon, pages } = stage;
 $$('.i').forEach((e) => { e.innerHTML = icon(e.dataset.i); });
 $$('.say').forEach((s) => { s.innerHTML = s.textContent.split(' ').map((w) => `<span class="w">${w}</span>`).join(' '); });
-const plan = [[0, 'home'], [4.7, 'text'], [7.8, 'sum'], [10.3, 'out'], [12.8, 'home']], TAP = 2.9, words = $$('.w');
-stage.play({ id: 'verba', length: 13.6,
-  beats: [
-    { from: 0, to: 1.6, cam: [1, 2.2, 27.5], aim: [4.2, 0], turn: -.22, title: 'Meetings in,<br>notes out' },
-    { from: 2.4, to: 4.5, cam: [6.4, .2, 23], aim: [5.4, -.9], turn: -.12, title: 'Upload a<br>recording' },
-    { from: 5.3, to: 7.6, cam: [1, 1.6, 21.5], aim: [2.8, .5], turn: .06, aside: 3, title: 'Get the<br>transcript' },
-    { from: 8.4, to: 10.1, cam: [2, 1.6, 21.5], aim: [2.8, .5], turn: -.06, aside: 3, title: 'AI writes<br>the summary' },
-    { from: 10.8, to: 12.4, cam: [1, 1.6, 21.5], aim: [2.8, .5], turn: .06, aside: 3, title: 'Decisions<br>and tasks,<br>ready' },
-  ],
-  taps: [{ on: '#up', at: TAP }],
-  draw(t) {
-    pages($('[data-kind=tablet]'), plan, t);
-    const on = plan.findLast(([at]) => at <= t)[1] === 'home' ? 'home' : 'text'; $$('.top [data-nav]').forEach((e) => e.classList.toggle('on', e.dataset.nav === on));
-    const sent = t < 11.5; $('#bar i').style.transform = `scaleX(${sent ? seg(t, TAP + .1, 4.1) : 0})`; $('#ok').style.opacity = sent ? seg(t, 4.1, 4.4) : 0;
-    const spoken = (t - 5.2) / 2.2 * words.length; words.forEach((w, i) => { w.style.opacity = .18 + .82 * Math.max(0, Math.min(1, spoken - i)); });
-    $$('.line u').forEach((u, i) => { u.style.opacity = i ? seg(t, 6.2, 6.4) : Math.min(seg(t, 5.1, 5.3), 1 - seg(t, 6.2, 6.4)); });
-    show($('.gist'), seg(t, 8, 8.6)); $$('.tile').forEach((e, i) => { show(e, seg(t, 8.2 + i * .15, 8.8 + i * .15)); const b = e.querySelector('b'); b.textContent = Math.round(b.dataset.n * seg(t, 8.4 + i * .15, 9.6 + i * .15)); });
-    $$('.out').forEach((e, i) => show(e, seg(t, 10.6 + i * .3, 11.2 + i * .3)));
-  } });
+const plan = [[0, 'home'], [4.7, 'text'], [7.8, 'sum'], [10.3, 'out'], [12.8, 'home']], TAP = 2.9, said = $$('.w');
+// Smooth moves through stops [[time, value], ...]; a rest is two stops of about the same value.
+const path = (stops) => (t) => { const i = Math.max(0, stops.findLastIndex(([at], n) => at <= t && n < stops.length - 1)), [a, p] = stops[i], [b, q] = stops[i + 1]; return p + (q - p) * seg(t, a, b, gsap.parseEase('sine.inOut')); };
+const L = 13.6, root = $('#root'), edge = path([[0, 772], [1.6, 772], [2.7, 420], [4.3, 420], [5.6, 800], [12.1, 800], [L, 772]]);
+const add = (cls, html) => { const e = document.createElement('div'); e.className = cls; e.innerHTML = html; root.append(e); return e; };
+const words = ['Upload a<br>recording', 'Get the<br>transcript', 'AI writes<br>the summary', 'Decisions<br>and tasks,<br>ready'].map((w) => add('ttl', `<span>${w}</span>`)), when = [[2.2, 4.2], [5.3, 7.5], [8, 10], [10.5, 12.3]];
+// The recording leaves the iPhone as a card and lands on the iPad.
+const fly = add('screen ph', ''); fly.id = 'fly'; fly.append($('#tel .box').cloneNode(true)); fly.querySelector('#bar').remove();
+const finger = add('finger', ''); $('#tel .screen').append(finger);
+const draw = (t) => {
+  pages($('[data-kind=tablet]'), plan, t);
+  const on = plan.findLast(([at]) => at <= t)[1] === 'home' ? 'home' : 'text'; $$('.top [data-nav]').forEach((e) => e.classList.toggle('on', e.dataset.nav === on));
+  const sent = t < 11.5; $('#bar i').style.transform = `scaleX(${sent ? seg(t, TAP + .1, 4.1) : 0})`; $('#ok').style.opacity = sent ? seg(t, 4.1, 4.4) : 0;
+  const spoken = (t - 5.2) / 2.2 * said.length; said.forEach((w, i) => { w.style.opacity = .18 + .82 * Math.max(0, Math.min(1, spoken - i)); });
+  $$('.line u').forEach((u, i) => { u.style.opacity = i ? seg(t, 6.2, 6.4) : Math.min(seg(t, 5.1, 5.3), 1 - seg(t, 6.2, 6.4)); });
+  show($('.gist'), seg(t, 8, 8.6)); $$('.tile').forEach((e, i) => { show(e, seg(t, 8.2 + i * .15, 8.8 + i * .15)); const b = e.querySelector('b'); b.textContent = Math.round(b.dataset.n * seg(t, 8.4 + i * .15, 9.6 + i * .15)); });
+  $$('.out').forEach((e, i) => show(e, seg(t, 10.6 + i * .3, 11.2 + i * .3)));
+
+  const x = edge(t), away = seg(t, 4.4, 5.3) - seg(t, 12.3, 13.4);
+  $('#pad').style.transform = `translate(${x - 759}px, 19px) scale(.66)`; $('#right').style.transform = `translateX(${x}px)`;
+  $('#tel').style.transform = `translate(${x + 70}px, ${14 + away * 640}px) scale(.655)`;
+  words.forEach((e, i) => { const [a, b] = when[i], k = seg(t, a, a + .6), o = seg(t, b, b + .35); e.style.transform = `translate(${x + (i ? 36 : 392)}px, ${30 * (1 - k) - 24 * o}px)`; e.style.opacity = k * (1 - o); });
+  const f = seg(t, 4.15, 5.15), arc = Math.sin(Math.PI * f), sx = 517, sy = 147;
+  fly.style.opacity = seg(t, 4.05, 4.15) - seg(t, 5.05, 5.35); fly.style.transform = `translate(${sx + (x - 431 - sx) * f}px, ${sy + 40 * f - arc * 70}px) scale(${.655 + .35 * arc}) rotate(${-7 * arc}deg)`;
+  const touch = Math.min(seg(t, TAP - .5, TAP - .15), 1 - seg(t, TAP + .2, TAP + .5)), press = Math.max(0, 1 - Math.abs(t - TAP) / .2);
+  finger.style.opacity = touch; finger.style.transform = `translate(202px, 672px) scale(${1.25 - .25 * touch - .16 * press})`; $('#up').style.scale = 1 - .05 * press;
+};
+const clock = { t: 0 }, tl = gsap.timeline({ paused: true });
+Promise.all(['800 60px Nunito', '700 50px Literata'].map((f) => document.fonts.load(f))).then(() => {
+  tl.to(clock, { t: L, duration: L, ease: 'none', onUpdate: () => draw(clock.t) }); draw(0); (window.__timelines ||= {}).verba = tl;
+});
 </script></body></html>
