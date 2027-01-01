@@ -73,6 +73,7 @@ Browser ──► https://nblab.id.vn  (Cloudflare Tunnel, unit: blog-api-verbaa
 
 ### Deploy
 - **nblab.id.vn**: trên minipc, trong `~/nhatbang_web/nblab` (clone sạch của repo): `git pull --ff-only`, rồi `bash scripts/deploy.sh` (chỉ file tĩnh, có hiệu lực ngay) hoặc `bash scripts/deploy.sh --server` (test + build Rust trong container, thay binary, restart). Script lấy từ commit `HEAD`, không lấy file chưa commit. Bản trước nằm ở `nblab-live/site.old` và `nblab-live/nblab-server.old`.
+- Cache: trình duyệt luôn hỏi lại HTML/JS/CSS, Cloudflare giữ bản sao JS/CSS/ảnh 10 phút, nên bản mới có thể lên chậm tới 10 phút (muốn ngay thì Purge Cache trên dashboard). Zone `nblab.id.vn` phải để Browser Cache TTL = *Respect Existing Headers*, nếu không Cloudflare đè thành 4 giờ.
 - **GitHub Pages** (bản cũ): push `main` → workflow `.github/workflows/pages.yml` copy `index.html 404.html admin assets *.pdf *.png` sang nhánh `gh-pages`.
 - File/thư mục frontend mới ở gốc repo (ngoài `assets/`, `admin/`) **phải thêm vào cả `scripts/deploy.sh` và bước `cp` của workflow**. `docs/`, `db/`, `server/`, `server-rs/`, các file .md không được phục vụ trên site.
 - Repo public — không bao giờ ghi secret vào bất kỳ file nào được commit.

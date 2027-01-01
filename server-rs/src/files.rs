@@ -229,7 +229,7 @@ pub async fn serve(State(app): State<App>, mut request: Request) -> Response {
     };
     if response.status().is_success() || response.status() == StatusCode::NOT_MODIFIED {
         // Asset names carry no version. Pages and code are revalidated so a deploy never mixes old and new modules;
-        // Cloudflare raises any short browser max-age to 4 hours, hence no-cache here and a separate edge lifetime.
+        // the edge keeps its own ten-minute copy. Needs Browser Cache TTL = Respect Existing Headers in Cloudflare.
         let file = path.rsplit('/').next().unwrap_or_default();
         let is_code = !file.contains('.') || [".html", ".js", ".css"].iter().any(|extension| file.ends_with(extension));
         let browser = if is_code { "no-cache" } else { "public, max-age=600" };
