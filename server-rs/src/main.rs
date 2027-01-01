@@ -10,9 +10,10 @@ use std::sync::Arc;
 
 use axum::Router;
 use axum::body::Bytes;
-use axum::extract::{DefaultBodyLimit, Path, Query, State};
+use axum::extract::{DefaultBodyLimit, Path, Query, Request, State};
 use axum::http::{HeaderMap, Method, StatusCode, header};
-use axum::response::{IntoResponse, Response};
+use axum::middleware::Next;
+use axum::response::{IntoResponse, Redirect, Response};
 use axum::routing::{delete, get, patch, post, put};
 use chrono::{DateTime, NaiveDate, SecondsFormat, Utc};
 use deadpool_postgres::{Manager, ManagerConfig, Pool, RecyclingMethod, Transaction};
@@ -485,6 +486,20 @@ async fn explain_too_large(response: Response) -> Response {
     response
 }
 
+fn https_url(request: &Request) -> Option<String> {
+    let header = |name: &str| request.headers().get(name)?.to_str().ok();
+    let host = header("host").filter(|_| header("x-forwarded-proto") == Some("http"))?;
+    Some(format!("https://{host}{}", request.uri()))
+}
+
+// Cloudflare passes plain HTTP through; the admin password must never travel that way.
+async fn force_https(request: Request, next: Next) -> Response {
+    match https_url(&request) {
+        Some(url) => Redirect::permanent(&url).into_response(),
+        None => next.run(request).await,
+    }
+}
+
 fn router(app: App, cors_origins: &str) -> Router {
     let origins: Vec<_> = cors_origins.split(',').filter_map(|origin| origin.trim().parse().ok()).collect();
     let cors = CorsLayer::new()
@@ -514,6 +529,7 @@ fn router(app: App, cors_origins: &str) -> Router {
         .fallback(files::serve)
         .layer(axum::middleware::map_response(explain_too_large))
         .layer(cors)
+        .layer(axum::middleware::from_fn(force_https))
         .with_state(app)
 }
 

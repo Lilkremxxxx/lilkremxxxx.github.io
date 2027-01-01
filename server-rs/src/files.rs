@@ -228,8 +228,13 @@ pub async fn serve(State(app): State<App>, mut request: Request) -> Response {
             .into_response()
     };
     if response.status().is_success() || response.status() == StatusCode::NOT_MODIFIED {
-        // Asset names carry no version, so keep GitHub Pages' ten minutes.
-        response.headers_mut().insert(header::CACHE_CONTROL, HeaderValue::from_static("public, max-age=600"));
+        // Asset names carry no version. Pages and code are revalidated so a deploy never mixes old and new modules;
+        // Cloudflare raises any short browser max-age to 4 hours, hence no-cache here and a separate edge lifetime.
+        let file = path.rsplit('/').next().unwrap_or_default();
+        let is_code = !file.contains('.') || [".html", ".js", ".css"].iter().any(|extension| file.ends_with(extension));
+        let browser = if is_code { "no-cache" } else { "public, max-age=600" };
+        response.headers_mut().insert(header::CACHE_CONTROL, HeaderValue::from_static(browser));
+        response.headers_mut().insert("cdn-cache-control", HeaderValue::from_static("public, max-age=600"));
     }
     response
 }
