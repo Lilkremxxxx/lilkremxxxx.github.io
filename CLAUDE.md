@@ -1,17 +1,21 @@
-# CLAUDE.md — lilkremxxxx.github.io
+# CLAUDE.md — nblab.id.vn
 
-Portfolio + blog cá nhân của **Nguyễn Nhật Bằng (AI Engineer)**. Site public: https://lilkremxxxx.github.io
+Portfolio + blog cá nhân của **Nguyễn Nhật Bằng (AI Engineer)**. Site public: https://nblab.id.vn
 Repo: `github.com/Lilkremxxxx/lilkremxxxx.github.io`, nhánh `main`. Thư mục cha `nhatbang_web/` là một git repo rỗng khác — chỉ làm việc trong thư mục này.
 
 ## Kiến trúc (3 phần)
 
 ```
-Browser ──► GitHub Pages (static, nguồn: nhánh gh-pages do workflow build)   index.html (site) · admin/index.html (admin) · assets/
-   │
-   └─fetch─► https://blog-api.verbaa.pp.ua  (Cloudflare Tunnel, unit: blog-api-verbaa-cloudflared)
-                └─► Express  server/app.js  :8787  (systemd user unit: blog-backend, chạy thẳng từ thư mục repo)
-                       └─► PostgreSQL  100.82.138.69:5432 (chính máy minipc này, qua Tailscale)
+Browser ──► https://nblab.id.vn  (Cloudflare Tunnel, unit: blog-api-verbaa-cloudflared, hostname cấu hình trên dashboard Cloudflare)
+              └─► server-rs/ (Rust, axum)  127.0.0.1:8787  (systemd user unit: blog-backend, chạy từ ~/nhatbang_web/nblab-live)
+                    ├─► nblab-live/site/   index.html (site) · admin/index.html (admin) · assets/
+                    ├─► uploads/           ảnh + CV
+                    └─► PostgreSQL  100.82.138.69:5432 (chính máy minipc này, qua Tailscale)
 ```
+
+- Bản cũ https://lilkremxxxx.github.io (GitHub Pages) vẫn chạy song song và gọi API qua https://blog-api.verbaa.pp.ua. Hostname này trỏ vào cùng server; **không được bỏ**, vì bài viết và CV trong DB lưu URL tuyệt đối tới nó.
+- `api.js`: trên `nblab.id.vn` gọi API cùng domain, nơi khác gọi `blog-api.verbaa.pp.ua`.
+- DNS của `nblab.id.vn` quản lý trên Cloudflare (nameserver ở Tenten đã trỏ sang Cloudflare).
 
 ### 1. Frontend public — `index.html` + `assets/`
 - **Không có build step, không Tailwind.** CSS thuần: `assets/css/tokens.css` (tokens, `.lens` = vật liệu kính, `.btn`, `.chip`), `site.css` (layout), `article.css` (render block bài viết, dùng chung với admin). JS là ES module: `assets/js/site.js` (router, render, motion), `content.js` (nội dung mặc định EN/VN + `mergeSections`), `blocks.js` (render block, dùng chung), `api.js` (fetch + API base), `scene.js` (nền three.js).
@@ -31,7 +35,7 @@ Browser ──► GitHub Pages (static, nguồn: nhánh gh-pages do workflow bui
 - **Cảnh kết trang chủ** (`.stop--end`): điểm dừng cuối là vòng cổng với các liên kết và trang chủ hết ở đó: khối liên hệ (`#site-footer`) chỉ có ở cuối các trang khác, `/contact` mở cuối trang About; bấm thì `leaveTunnel()` bay qua vòng rồi mới mở trang.
 - **Trang About**: điểm sáng ở dòng thời gian chạy theo cuộn (`REVEALS.about`), thẻ project dính và xếp chồng trên màn hình từ 901×700 (`REVEALS.project`). Hiệu ứng theo cuộn ở đây chỉ đổi `transform`/`opacity` trên lớp riêng (`will-change`); đổi biến CSS hay màu theo cuộn làm cả thẻ bị vẽ lại mỗi khung hình. `experience[].description`: mỗi dòng là một ý.
 - **Tìm kiếm** (`search.js`, phím `/` hoặc Ctrl+K): MiniSearch 7.3.0 qua CDN, chỉ tải khi mở; bỏ dấu tiếng Việt, tìm cả hai ngôn ngữ. Kiểm tra nhanh logic: `node scripts/check-showcase.mjs`.
-- **Deep link trên GitHub Pages:** `404.html` lưu path vào `sessionStorage['spa:redirect']`, `site.js` khôi phục.
+- **Deep link:** server Rust trả thẳng `index.html` cho các route trong `SPA_ROUTES` (`server-rs/src/files.rs`; **thêm route mới ở `parseRoute` thì thêm cả ở đó**). Path lạ, và mọi path trên GitHub Pages, đi qua `404.html`: lưu path vào `sessionStorage['spa:redirect']`, `site.js` khôi phục.
 - **Nội dung trang chủ**: render từ `SITE_DEFAULTS` ngay lập tức; intro chỉ chờ font, không chờ API. `GET /api/site` trả lời lúc nào thì `applySiteContent()` ghép đè lúc đó (đang chạy intro thì đợi intro xong), chỉ vẽ lại section có HTML thay đổi (`draw()`). API lỗi → vẫn hiện nội dung mặc định.
 - **Motion**: intro hero (SplitText), reveal riêng cho từng section (ScrollTrigger, `once`), chuyển view bằng GSAP. Mọi thứ tắt khi `prefers-reduced-motion`; nội dung không bao giờ bị ẩn nếu JS lỗi (lớp `motion-ok` + failsafe 2.5s trong `<head>`).
 - **Nền 3D (`scene.js`)**: point cloud morph **theo vị trí cuộn** (scroll-scrub, `updateSceneFromScroll()` trong site.js) giữa các hình theo `data-shape` của từng `<section>` (aizawa → network → thomas → helix → galaxy; trang chủ dùng `tunnel.js`; blog/bài viết dùng một `galaxy` xuyên suốt ở chế độ calm (`setCalm`, `READING_FOCUS` trong site.js: chậm, ít glow, không sóng/không hiệu ứng chuột); `core` lúc khởi động — điểm sinh theo thứ tự quỹ đạo để xung sáng chạy dọc đường cong; preview từng hình: tạo trang tạm import `startScene` rồi `scrub(name, name, 0)`). Có sóng "forward pass" khi đổi section, con trỏ đẩy điểm, click tạo gợn sóng, camera "lao vào" khi đổi route. Vị trí/độ sáng từng section ở `SECTION_FOCUS`. Tạm dừng khi tab ẩn, ít điểm hơn trên mobile/máy ≤2 nhân, khung tĩnh khi reduced-motion.
@@ -49,14 +53,15 @@ Browser ──► GitHub Pages (static, nguồn: nhánh gh-pages do workflow bui
 - Form section sinh từ schema `SECTIONS` trong `admin.js` — **thêm field vào trang chủ thì sửa cả `SITE_DEFAULTS` (content.js), `SECTIONS` (admin.js) và hàm render trong site.js.**
 - `?api=` chỉ có hiệu lực trên localhost (chặn phishing đổi API khi đăng nhập).
 
-### 3. Backend — `server/app.js` (Express 5, ESM)
+### 3. Backend — `server-rs/` (Rust: axum + tokio-postgres)
+- `main.rs` (route, bài viết, tag, section; JSON do Postgres dựng sẵn), `auth.rs` (mật khẩu, token, giới hạn đăng nhập), `files.rs` (upload, phục vụ file tĩnh). Chỉ nghe trên localhost. `server/` là bản Express cũ, chỉ giữ để quay lại khi cần.
 - Public: `GET /api/health` · `GET /api/blog/posts?status=published` · `GET /api/blog/posts/:slug` (chỉ bài published) · `GET /api/blog/tags` · `GET /api/site` · `GET /uploads/:file`
 - CV (admin): `POST /api/admin/cv?name=` (body = PDF), `GET /api/admin/cv`, `DELETE /api/admin/cv/:name`.
 - Media (admin): `POST /api/admin/uploads?name=` (body = file ảnh, Content-Type ảnh, ≤6MB, kiểm tra magic bytes PNG/JPG/WebP/GIF), `GET /api/admin/uploads`, `DELETE /api/admin/uploads/:name`.
 - Admin (`Authorization: Bearer <token>` hoặc `x-admin-key` nếu đặt `ADMIN_API_KEY`): `POST /api/admin/login` (giới hạn 5 lần sai/15 phút/IP), `GET /api/admin/session`, posts `status=draft|archived|all`, `POST/PUT/DELETE /api/blog/posts`, `GET /api/blog/tags?scope=all`, `PATCH/DELETE /api/blog/tags/:slug` (đổi tên trùng = gộp), `PUT/DELETE /api/site/:key`.
-- Không cấu hình auth → các route admin trả 503 (fail closed). CORS theo `CORS_ORIGINS`. Lỗi trả JSON qua error handler cuối file.
+- Không cấu hình auth → các route admin trả 503 (fail closed). CORS theo `CORS_ORIGINS`. Lỗi trả JSON qua `ApiError`.
 - Đặt mật khẩu: `npm run admin:set-password` (ghi `ADMIN_PASSWORD_HASH` scrypt + `ADMIN_TOKEN_SECRET` vào `.env`). Đổi mật khẩu = thu hồi mọi token.
-- `server/index.js` **không** tự đọc `.env` — systemd dùng `EnvironmentFile`; chạy tay thì `set -a; . ./.env; set +a` trước. Service chạy thẳng từ repo, nên **restart = deploy code backend mới**.
+- Server **không** tự đọc `.env` — systemd dùng `EnvironmentFile` (file `.env` và `uploads/` vẫn nằm ở `~/nhatbang_web/Lilkremxxx.github.io`). Chạy tay cần thêm `SITE_DIR` và `UPLOAD_DIR`.
 
 ### 4. Database — `db/`
 - `schema.sql`: `blog_posts`, `blog_tags`, `blog_post_tags`, `blog_assets` (chưa dùng), `site_sections (key, data JSONB, updated_at)`.
@@ -67,7 +72,9 @@ Browser ──► GitHub Pages (static, nguồn: nhánh gh-pages do workflow bui
 - `npm run dev:static` (cổng 5500, giả lập GitHub Pages) + API ở 8787, mở `http://localhost:5500/?api=http://localhost:8787`. Chi tiết: `docs/blog-admin.md`.
 
 ### Deploy
-- **GitHub Pages lấy nguồn từ nhánh `gh-pages`** (từ 2026-10-17). Push `main` → workflow `.github/workflows/pages.yml` copy `index.html 404.html admin assets *.pdf *.png` sang `gh-pages`. File/thư mục frontend mới ở gốc repo (ngoài `assets/`, `admin/`) **phải thêm vào bước `cp`**, nếu không sẽ không được deploy. `docs/`, `db/`, `server/`, các file .md không được phục vụ trên site.
+- **nblab.id.vn**: trên minipc, trong `~/nhatbang_web/nblab` (clone sạch của repo): `git pull --ff-only`, rồi `bash scripts/deploy.sh` (chỉ file tĩnh, có hiệu lực ngay) hoặc `bash scripts/deploy.sh --server` (test + build Rust trong container, thay binary, restart). Script lấy từ commit `HEAD`, không lấy file chưa commit. Bản trước nằm ở `nblab-live/site.old` và `nblab-live/nblab-server.old`.
+- **GitHub Pages** (bản cũ): push `main` → workflow `.github/workflows/pages.yml` copy `index.html 404.html admin assets *.pdf *.png` sang nhánh `gh-pages`.
+- File/thư mục frontend mới ở gốc repo (ngoài `assets/`, `admin/`) **phải thêm vào cả `scripts/deploy.sh` và bước `cp` của workflow**. `docs/`, `db/`, `server/`, `server-rs/`, các file .md không được phục vụ trên site.
 - Repo public — không bao giờ ghi secret vào bất kỳ file nào được commit.
 
 ## Phạm vi (tránh out of scope)
@@ -117,4 +124,4 @@ GSAP dùng bản vanilla qua CDN (không có skill React/Vue vì dự án không
 - `ADMIN_API_KEY` đã đổi; key cũ bị lộ không còn hiệu lực.
 - Postgres (container `postgres`, `~/docker/docker-compose.yml`) chỉ còn nghe trên `127.0.0.1` và IP Tailscale `100.82.138.69` (đã bỏ cổng công khai IPv4/IPv6). User service `postgres-tailscale-guard` khởi động lại container sau khi Tailscale có IP lúc boot.
 - **Còn mở (chủ repo quyết định để sau):** mật khẩu superuser `cloud` từng lộ trong lịch sử git vẫn chưa đổi vì nhiều dự án khác dùng chung; hiện chỉ truy cập được từ máy này và tailnet.
-- Tunnel công khai `blog-api.verbaa.pp.ua` chạy bằng unit `blog-api-verbaa-cloudflared` (ngoài repo); repo chỉ còn `systemd/blog-backend.service` + `blog.target`.
+- Tunnel công khai `blog-api.verbaa.pp.ua` chạy bằng unit `blog-api-verbaa-cloudflared` (ngoài repo); repo chỉ còn `systemd/blog-backend.service` + `blog.target`. Từ 2027-01-01 cùng tunnel này phục vụ `nblab.id.vn`.

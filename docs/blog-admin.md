@@ -1,6 +1,6 @@
 # Blog & site admin
 
-Admin UI: `https://lilkremxxxx.github.io/admin/` (file `admin/index.html`). It edits blog posts, tags and every home-page section through the API at `https://blog-api.verbaa.pp.ua`.
+Admin UI: `https://nblab.id.vn/admin/` (file `admin/index.html`). It edits blog posts, tags and every home-page section through the API on the same domain (`server-rs/`).
 
 Never write real passwords, keys or connection strings in this repo — it is public.
 
@@ -20,7 +20,7 @@ ADMIN_TOKEN_SECRET=...    # written by npm run admin:set-password if missing
 # ADMIN_TOKEN_TTL_HOURS=12
 ```
 
-1. `npm install`
+1. `bash scripts/deploy.sh --server` (builds the Rust server in a container; needs Docker, no Rust toolchain).
 2. Database (new DB): `npm run db:schema` then `npm run db:seed`.
    Existing DB: `npm run db:migrate:site-sections` (adds the `site_sections` table).
 3. Set the admin password: `npm run admin:set-password` (prompts, min 10 characters).
@@ -60,7 +60,7 @@ Backups live on the same disk as the data; copy `~/backups/nhatbang-web/` elsewh
 
 ```bash
 # API against a local/test database
-set -a; . ./.env; set +a; npm run dev:api        # http://localhost:8787
+set -a; . ./.env; set +a; npm run dev:api        # http://localhost:8787 (old Express API, same routes; needs npm install)
 # Static site that behaves like GitHub Pages (404.html fallback)
 npm run dev:static                               # http://localhost:5500
 ```

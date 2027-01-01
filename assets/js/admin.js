@@ -416,7 +416,7 @@ function renderShell() {
       <aside class="sidebar lens" aria-label="Admin navigation">
         <div class="sidebar__brand">
           <img src="/mascot_transparent.png" alt="" width="28" height="28">
-          <div>Site admin<small>lilkremxxxx.github.io</small></div>
+          <div>Site admin<small>${location.hostname}</small></div>
         </div>
         <nav class="side-group" aria-label="Content">
           <h2>Content</h2>
