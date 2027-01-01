@@ -2,8 +2,8 @@
 // Local work only: ?api=http://localhost:8787 (remembered for the tab). Ignored on the real site so a
 // crafted link can never point the admin login at someone else's server.
 
-// nblab.id.vn serves the API itself; the GitHub Pages copy and local pages call it through the old hostname.
-const PRODUCTION_API = window.location.hostname === 'nblab.id.vn' ? window.location.origin : 'https://blog-api.verbaa.pp.ua';
+// portfolio.nblab.id.vn serves the API itself; the GitHub Pages copy and local pages call it through the old hostname.
+const PRODUCTION_API = window.location.hostname.endsWith('nblab.id.vn') ? window.location.origin : 'https://blog-api.verbaa.pp.ua';
 const IS_LOCAL_PAGE = ['localhost', '127.0.0.1'].includes(window.location.hostname);
 
 function resolveApiBase() {
