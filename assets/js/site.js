@@ -938,15 +938,15 @@ function onScrollFrame() {
 }
 
 function startSceneWhenIdle() {
+  // The ring on the home page is drawn by the scroll tunnel, which needs GSAP and motion.
+  if (!motion) return showStill();
   const begin = async () => {
     const { startScene } = await import('./scene.js');
-    const controller = await startScene($('#field'), { reducedMotion: reduceMotion });
+    const controller = await startScene($('#field'));
     if (!controller) return showStill();
     state.scene = controller;
-    if (motion) {
-      state.createTunnel = (await import('./tunnel.js')).createTunnel;
-      buildTunnel();
-    }
+    state.createTunnel = (await import('./tunnel.js')).createTunnel;
+    buildTunnel();
     if (['home', 'about'].includes(state.route?.name)) {
       controller.setFocus({ ...SECTION_FOCUS.about, intensity: homeIntensity('about') });
       // The boot morph runs first; scroll scrubbing resumes when it finishes.
@@ -962,13 +962,13 @@ function startSceneWhenIdle() {
       controller.warm(shapes.pop());
       idle(warm);
     };
-    if (motion) setTimeout(() => idle(warm), 3000);
+    setTimeout(() => idle(warm), 3000);
   };
   const idle = window.requestIdleCallback || ((callback) => setTimeout(callback, 200));
   idle(() => begin().catch(showStill), { timeout: 1500 });
 }
 
-// No WebGL, no three.js or a lost graphics context: a picture of the scene takes the place of the canvas.
+// No motion, no WebGL, no three.js or a lost graphics context: a picture of the scene takes the place of the canvas.
 function showStill() {
   root.classList.add('scene-still');
 }
