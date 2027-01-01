@@ -1,15 +1,16 @@
 [Unit]
-Description=Blog backend API
+Description=nblab.id.vn: portfolio site and blog API (Rust)
 After=network-online.target
 Wants=network-online.target
 PartOf=blog.target
 
 [Service]
 Type=simple
-WorkingDirectory=/home/nhatbang/nhatbang_web/Lilkremxxx.github.io
-Environment=PYTHONUNBUFFERED=1
+WorkingDirectory=/home/nhatbang/nhatbang_web/nblab-live
+Environment=SITE_DIR=/home/nhatbang/nhatbang_web/nblab-live/site
+Environment=UPLOAD_DIR=/home/nhatbang/nhatbang_web/Lilkremxxx.github.io/uploads
 EnvironmentFile=/home/nhatbang/nhatbang_web/Lilkremxxx.github.io/.env
-ExecStart=/usr/bin/node /home/nhatbang/nhatbang_web/Lilkremxxx.github.io/server/index.js
+ExecStart=/home/nhatbang/nhatbang_web/nblab-live/nblab-server
 ExecReload=/bin/kill -TERM $MAINPID
 Restart=always
 RestartSec=2
