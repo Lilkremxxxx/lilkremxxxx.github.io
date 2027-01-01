@@ -20,7 +20,9 @@ pub const IMAGE_MAX_BYTES: usize = 6 * 1024 * 1024;
 pub const CV_MAX_BYTES: usize = 10 * 1024 * 1024;
 
 // Pages that assets/js/site.js routes on the client. Anything else unknown gets 404.html, as on GitHub Pages.
-const SPA_ROUTES: [&str; 7] = ["about", "project", "papers", "skill", "education", "contact", "blog"];
+const SPA_ROUTES: [&str; 9] = ["about", "project", "projects", "research", "papers", "skill", "education", "contact", "blog"];
+
+const REPO_CV: &str = "Nguyen_Nhat_Bang_AI_Engineer.pdf";
 
 #[derive(Deserialize)]
 pub struct NameQuery {
@@ -188,6 +190,35 @@ pub async fn delete_image(_: Admin, State(app): State<App>, Path(name): Path<Str
 
 // ---------- Public files ----------
 
+/// /cv.pdf: the CV chosen in the admin, at an address that never changes. The PDF kept in the repo stands in
+/// when nothing was uploaded, the file is gone or the database is down.
+pub async fn active_cv(State(app): State<App>, request: Request) -> Response {
+    let saved = async {
+        let sql = "SELECT data->>'cvUrl' FROM site_sections WHERE key = 'social'";
+        let row = app.pool.get().await?.query_opt(sql, &[]).await?;
+        Ok::<_, ApiError>(row.and_then(|row| row.get::<_, Option<String>>(0)))
+    };
+    let url = saved.await.ok().flatten().unwrap_or_default();
+    let uploaded = uploaded_cv(&url).map(|(name, download)| (app.upload_dir.join("cv").join(name), download));
+    let (file, download) = match uploaded {
+        Some((file, download)) if tokio::fs::try_exists(&file).await.unwrap_or(false) => (file, download),
+        _ => (app.site_dir.join(REPO_CV), REPO_CV),
+    };
+    let mut response = ServeFile::new(file).oneshot(request).await.into_response();
+    let headers = response.headers_mut();
+    let value = HeaderValue::from_str(&format!("inline; filename=\"{download}\"")).expect("name is plain ASCII");
+    headers.insert(header::CONTENT_DISPOSITION, value);
+    headers.insert(header::CACHE_CONTROL, HeaderValue::from_static("no-cache"));
+    headers.insert(header::X_CONTENT_TYPE_OPTIONS, HeaderValue::from_static("nosniff"));
+    response
+}
+
+/// Stored file name and download name of a CV uploaded through the admin.
+fn uploaded_cv(url: &str) -> Option<(&str, &str)> {
+    let (_, name) = url.split_once("/uploads/cv/")?;
+    Some((name, cv_download_name(name)?))
+}
+
 pub async fn serve(State(app): State<App>, mut request: Request) -> Response {
     let path = request.uri().path().to_string();
     let missing = || api_error(StatusCode::NOT_FOUND, "Not found").into_response();
@@ -261,6 +292,16 @@ mod tests {
         assert_eq!(cv_download_name("20261231-98cad8--My_CV.pdf"), Some("My_CV.pdf"));
         for name in ["20261231-98cad8--../x.pdf", "20261231-98cad8--.pdf", "20261231-98CAD8--a.pdf", "a.pdf", "ằằằằằằằằằằ.pdf"] {
             assert_eq!(cv_download_name(name), None, "{name}");
+        }
+    }
+
+    #[test]
+    fn finds_the_uploaded_cv() {
+        let name = "20261231-98cad8--My_CV.pdf";
+        assert_eq!(uploaded_cv(&format!("https://blog-api.verbaa.pp.ua/uploads/cv/{name}")), Some((name, "My_CV.pdf")));
+        assert_eq!(uploaded_cv(&format!("/uploads/cv/{name}")), Some((name, "My_CV.pdf")));
+        for url in ["", "/Nguyen_Nhat_Bang_AI_Engineer.pdf", "/uploads/cv/../../.env", "/uploads/cv/a/20261231-98cad8--My_CV.pdf"] {
+            assert_eq!(uploaded_cv(url), None, "{url}");
         }
     }
 

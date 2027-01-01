@@ -37,6 +37,15 @@ const SECTIONS = {
       { key: 'name', label: 'Name', type: 'i18n' },
       { key: 'role', label: 'Role', type: 'i18n' },
       { key: 'claim', label: 'Intro sentence', type: 'i18n-area' },
+      {
+        key: 'stats', label: 'Achievements', type: 'repeat', itemName: 'number',
+        itemTitle: (item) => [localize(item.value, 'en'), localize(item.label, 'en')].filter(Boolean).join(' '),
+        blank: () => ({ value: '', label: { en: '', vn: '' } }),
+        fields: [
+          { key: 'value', label: 'Number', type: 'text', hint: 'Four at most, e.g. 400+. Only numbers the projects or papers back up.' },
+          { key: 'label', label: 'What it counts', type: 'i18n' }
+        ]
+      },
       { key: 'primaryCta', label: 'Primary button', type: 'group', fields: ctaFields },
       { key: 'secondaryCta', label: 'Secondary button', type: 'group', fields: ctaFields }
     ]
@@ -45,7 +54,7 @@ const SECTIONS = {
     label: 'About & experience', icon: 'person', sitePath: '/about',
     fields: [
       { key: 'title', label: 'Section title', type: 'i18n' },
-      { key: 'intro', label: 'Intro paragraph', type: 'i18n-area' },
+      { key: 'intro', label: 'Intro paragraph', type: 'i18n-area', hint: 'Each line becomes its own paragraph.' },
       {
         key: 'experience', label: 'Experience', type: 'repeat', itemName: 'role',
         itemTitle: (item) => [localize(item.role, 'en'), item.org].filter(Boolean).join(' · '),
@@ -93,7 +102,7 @@ const SECTIONS = {
     ]
   },
   tools: {
-    label: 'AI skills (my own)', icon: 'psychology', sitePath: '/',
+    label: 'AI developer tools', icon: 'psychology', sitePath: '/',
     fields: [
       { key: 'title', label: 'Group title', type: 'i18n' },
       {
@@ -107,31 +116,40 @@ const SECTIONS = {
         ]
       },
       {
-        key: 'items', label: 'Skills', type: 'repeat', itemName: 'skill',
+        key: 'items', label: 'Tools', type: 'repeat', itemName: 'tool',
         itemTitle: (item) => item.name,
-        blank: () => ({ name: '', url: '', summary: { en: '', vn: '' }, shape: '', video: '' }),
+        blank: () => ({ name: '', url: '', summary: { en: '', vn: '' }, input: { en: '', vn: '' }, output: { en: '', vn: '' }, shape: '', video: '' }),
         fields: [
           { key: 'name', label: 'Name', type: 'text' },
           { key: 'url', label: 'Repository', type: 'url' },
           { key: 'summary', label: 'What it does', type: 'i18n-area' },
+          { key: 'input', label: 'Example input', type: 'i18n' },
+          { key: 'output', label: 'Example output', type: 'i18n' },
           ...demoFields
         ]
       }
     ]
   },
   papers: {
-    label: 'Papers', icon: 'auto_stories', sitePath: '/papers',
+    label: 'Research', icon: 'auto_stories', sitePath: '/research',
     fields: [
       { key: 'title', label: 'Section title', type: 'i18n' },
       {
         key: 'items', label: 'Papers', type: 'repeat', itemName: 'paper',
         itemTitle: (item) => item.title,
-        blank: () => ({ title: '', venue: '', note: { en: '', vn: '' }, url: '' }),
+        blank: () => ({ title: '', venue: '', status: { en: 'Accepted', vn: 'Đã được nhận' }, authors: '', position: { en: '', vn: '' }, note: { en: '', vn: '' }, abstract: '', pdfUrl: '', doi: '', url: '', postUrl: '' }),
         fields: [
           { key: 'title', label: 'Title', type: 'text' },
-          { key: 'venue', label: 'Venue', type: 'text', half: true },
-          { key: 'url', label: 'Link', type: 'url', half: true },
-          { key: 'note', label: 'Status', type: 'i18n' }
+          { key: 'venue', label: 'Conference', type: 'text' },
+          { key: 'status', label: 'Status', type: 'i18n', hint: 'Accepted or Published' },
+          { key: 'authors', label: 'Authors', type: 'text', hint: 'In the order printed on the paper, separated by commas' },
+          { key: 'position', label: 'Your position', type: 'i18n', hint: 'e.g. First author' },
+          { key: 'note', label: 'Note', type: 'i18n' },
+          { key: 'abstract', label: 'Abstract', type: 'i18n-area' },
+          { key: 'pdfUrl', label: 'PDF', type: 'url', hint: 'Check the publisher’s rules before sharing the file.' },
+          { key: 'doi', label: 'DOI', type: 'text', hint: 'e.g. 10.1109/…' },
+          { key: 'url', label: 'Conference page', type: 'url' },
+          { key: 'postUrl', label: 'Write-up', type: 'url', hint: 'A blog post, e.g. /blog/finstar' }
         ]
       }
     ]

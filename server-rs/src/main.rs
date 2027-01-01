@@ -531,6 +531,7 @@ fn router(app: App, cors_origins: &str) -> Router {
         )
         .route("/api/admin/uploads/{name}", delete(files::delete_image))
         .route("/api/{*rest}", axum::routing::any(|| async { api_error(StatusCode::NOT_FOUND, "Not found") }))
+        .route("/cv.pdf", get(files::active_cv))
         .fallback(files::serve)
         .layer(axum::middleware::map_response(explain_too_large))
         .layer(cors)

@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import { settle, spring } from '../assets/js/showcase.js';
 import { fold } from '../assets/js/search.js';
-import { mergeSections } from '../assets/js/content.js';
+import { mergeSections, SITE_DEFAULTS, UI } from '../assets/js/content.js';
 
 // Rests on each stop, never runs backwards.
 assert.equal(settle(2), 2);
@@ -25,4 +25,10 @@ assert.equal(merged[0].facts[0].value, '400+');
 // Numbers removed in the admin stay removed.
 assert.deepEqual(mergeSections({ projects: { data: { items: [{ name: 'Invera', facts: [] }] } } }).projects.items[0].facts, []);
 assert.deepEqual(merged[1], { name: 'New' });
+
+// The numbers at the top of the home page stay true to the lists below it.
+const stat = (label) => SITE_DEFAULTS.hero.stats.find((item) => item.label.en === label).value;
+assert.equal(stat('accepted papers'), String(SITE_DEFAULTS.papers.items.length));
+assert.equal(stat('featured products'), String(SITE_DEFAULTS.projects.items.length));
+assert.deepEqual(Object.keys(UI.en).sort(), Object.keys(UI.vn).sort());
 console.log('ok');

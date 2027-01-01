@@ -514,7 +514,15 @@ const FRAGMENT = /* glsl */ `
 
 const easeInOutSine = (t) => -(Math.cos(Math.PI * t) - 1) / 2;
 
+// Asked before three.js is downloaded: without WebGL 2 it could only fail.
+function hasWebGL() {
+  const gl = document.createElement('canvas').getContext('webgl2');
+  gl?.getExtension('WEBGL_lose_context')?.loseContext();
+  return Boolean(gl);
+}
+
 export async function startScene(canvas, { reducedMotion = false } = {}) {
+  if (!hasWebGL()) return null;
   let THREE;
   try {
     THREE = await import(THREE_URL);

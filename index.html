@@ -15,7 +15,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@400..900&family=JetBrains+Mono:wght@400;500&display=swap">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,300..500,0..1,0&icon_names=arrow_back,arrow_forward,auto_stories,call,check,close,content_copy,download,mail,north_east,person,psychology,refresh,school,search,work&display=block">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,300..500,0..1,0&icon_names=arrow_back,arrow_forward,auto_stories,call,check,close,content_copy,download,mail,north_east,person,psychology,refresh,science,search,work&display=block">
 <link rel="stylesheet" href="/assets/css/tokens.css">
 <link rel="stylesheet" href="/assets/css/article.css">
 <link rel="stylesheet" href="/assets/css/site.css">
@@ -62,9 +62,9 @@
   </a>
   <ul class="nav-links" id="nav-links">
     <li><a class="nav-link" href="/" data-nav="home" data-ui="nav_work">Work</a></li>
-    <li><a class="nav-link" href="/about" data-nav="about" data-ui="nav_about">About</a></li>
+    <li><a class="nav-link" href="/about" data-nav="about" data-ui="nav_experience">Experience</a></li>
+    <li><a class="nav-link" href="/research" data-nav="papers" data-ui="nav_research">Research</a></li>
     <li><a class="nav-link" href="/skill" data-nav="skill" data-ui="nav_skills">Skills</a></li>
-    <li><a class="nav-link" href="/education" data-nav="education" data-ui="nav_education">Education</a></li>
     <li><a class="nav-link" href="/blog" data-nav="blog" data-ui="nav_blog">Blog</a></li>
     <li class="nav-indicator" aria-hidden="true"></li>
   </ul>
@@ -77,9 +77,9 @@
 
 <nav class="dock lens" aria-label="Sections">
   <a class="nav-link" href="/" data-nav="home"><span class="icon" aria-hidden="true">work</span><span data-ui="nav_work">Work</span></a>
-  <a class="nav-link" href="/about" data-nav="about"><span class="icon" aria-hidden="true">person</span><span data-ui="nav_about">About</span></a>
+  <a class="nav-link" href="/about" data-nav="about"><span class="icon" aria-hidden="true">person</span><span data-ui="nav_experience">Experience</span></a>
+  <a class="nav-link" href="/research" data-nav="papers"><span class="icon" aria-hidden="true">science</span><span data-ui="nav_research">Research</span></a>
   <a class="nav-link" href="/skill" data-nav="skill"><span class="icon" aria-hidden="true">psychology</span><span data-ui="nav_skills">Skills</span></a>
-  <a class="nav-link" href="/education" data-nav="education"><span class="icon" aria-hidden="true">school</span><span data-ui="nav_education">Education</span></a>
   <a class="nav-link" href="/blog" data-nav="blog"><span class="icon" aria-hidden="true">auto_stories</span><span data-ui="nav_blog">Blog</span></a>
 </nav>
 
@@ -89,12 +89,13 @@
   </div>
   <div class="view" id="view-about" data-view="about" hidden>
     <section class="section" id="about" data-shape="aizawa"></section>
+    <section class="section" id="education" data-shape="helix"></section>
     <section class="section" id="project" data-shape="network"></section>
     <section class="section" id="papers" data-shape="network"></section>
     <section class="section" id="skill" data-shape="thomas"></section>
-    <section class="section" id="education" data-shape="helix"></section>
     <section class="section" id="writing" data-shape="galaxy" hidden></section>
   </div>
+  <div class="view" id="view-project" data-view="project" hidden></div>
   <div class="view" id="view-blog" data-view="blog" hidden></div>
   <div class="view" id="view-post" data-view="post" hidden></div>
 

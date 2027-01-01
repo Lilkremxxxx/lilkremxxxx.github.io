@@ -10,7 +10,8 @@ const motion = Boolean(gsap) && root.classList.contains('motion-ok');
 if (!motion) root.classList.remove('motion-ok');
 root.classList.add('motion-armed');
 
-const SECTION_ROUTES = { '/about': 'about', '/project': 'project', '/papers': 'papers', '/skill': 'skill', '/education': 'education' };
+const SECTION_ROUTES = { '/about': 'about', '/project': 'project', '/projects': 'project', '/research': 'papers', '/papers': 'papers', '/skill': 'skill', '/education': 'education' };
+const SECTION_TITLES = { project: 'nav_projects', papers: 'nav_research', skill: 'nav_skills', education: 'nav_education' };
 const SITE_TITLE = 'Nguyen Nhat Bang — AI Engineer';
 
 const state = {
@@ -24,7 +25,8 @@ const state = {
   activeSection: 'about',
   revealCtx: {},
   heroPlayed: false,
-  tocHeadings: []
+  tocHeadings: [],
+  jump: null // stop number a link is scrolling to
 };
 
 const $ = (selector, scope = document) => scope.querySelector(selector);
@@ -83,7 +85,10 @@ function hashId() {
 
 const slugOf = (name) => String(name || '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 
-// Products first, then the AI skills: one list for the panels, the tunnel and the search.
+// The server keeps the CV chosen in the admin at one short address; the GitHub Pages copy has no server.
+const cvHref = () => (location.hostname.endsWith('nblab.id.vn') ? '/cv.pdf' : state.content.social.cvUrl);
+
+// Products first, then the AI developer tools: one list for the panels, the tunnel and the search.
 function showcaseItems() {
   const { projects, tools } = state.content;
   return [
@@ -119,13 +124,14 @@ function stopHtml(item) {
       <h2>${esc(item.name)}</h2>
       ${item.role ? `<p class="meta">${esc([item.role, item.period].filter(Boolean).join(' · '))}</p>` : ''}
       <p class="stop__what">${esc(t(item.summary))}</p>
+      ${item.input && item.output ? `<dl class="stop__io"><dt>${esc(ui('example_in'))}</dt><dd>${esc(t(item.input))}</dd><dt>${esc(ui('example_out'))}</dt><dd>${esc(t(item.output))}</dd></dl>` : ''}
       ${item.stack?.length ? `<p class="stop__stack">${item.stack.map((name) => `<span class="chip">${esc(name)}</span>`).join('')}</p>` : ''}
       ${item.skill ? installHtml(item.id) : ''}
       <div class="stop__actions">
         ${item.liveUrl ? anchor(item.liveUrl, 'btn btn--primary btn--sm', `${esc(ui('try_live'))}<span class="icon" aria-hidden="true">north_east</span>`) : ''}
         ${item.url ? anchor(item.url, 'btn btn--sm', `${brandIcon('github')}${esc(ui('view_repo'))}`) : ''}
         ${item.postUrl ? anchor(item.postUrl, 'btn btn--sm', `<span class="icon" aria-hidden="true">auto_stories</span>${esc(ui('read_post'))}`) : ''}
-        ${item.skill ? '' : anchor('/project', 'btn btn--sm btn--ghost', esc(ui('details')))}
+        ${item.skill ? '' : anchor(`/projects/${item.id}`, 'btn btn--sm btn--ghost', esc(ui('details')))}
       </div>
     </article>`;
 }
@@ -141,9 +147,9 @@ function draw(id, html) {
 
 // The CV button follows the active CV unless the admin gave it another link (the old repo path counts as "CV").
 function primaryCtaHtml() {
-  const { hero, social } = state.content;
+  const { hero } = state.content;
   const customHref = hero.primaryCta?.href;
-  const primaryHref = !customHref || customHref === '/Nguyen_Nhat_Bang_AI_Engineer.pdf' ? social.cvUrl : customHref;
+  const primaryHref = !customHref || customHref === '/Nguyen_Nhat_Bang_AI_Engineer.pdf' ? cvHref() : customHref;
   return anchor(primaryHref, 'btn btn--primary', `<span class="icon" aria-hidden="true">download</span>${esc(t(hero.primaryCta?.label))}`);
 }
 
@@ -164,6 +170,7 @@ function renderShowcase() {
         <h1 class="hero__name" data-hero>${esc(t(hero.name))}</h1>
         <p class="hero__role" data-hero>${esc(t(hero.role))}</p>
         <p class="hero__claim" data-hero>${esc(t(hero.claim))}</p>
+        <ul class="hero__stats" data-hero>${(hero.stats || []).map((stat) => `<li><strong>${esc(t(stat.value))}</strong>${esc(t(stat.label))}</li>`).join('')}</ul>
         <div class="hero__actions" data-hero>
           <span></span>
           ${anchor(hero.secondaryCta?.href || '/contact', 'btn', `${esc(t(hero.secondaryCta?.label))}<span class="icon" aria-hidden="true">arrow_forward</span>`)}
@@ -173,7 +180,7 @@ function renderShowcase() {
       ${items.map(stopHtml).join('')}
       <nav class="stop stop--end" aria-labelledby="next-title">
         <h2 id="next-title">${esc(ui('next_title'))}</h2>
-        <div class="next">${[['/about', 'nav_about'], ['/project', 'nav_projects'], ['/skill', 'nav_skills'], ['/education', 'nav_education'], ['/blog', 'nav_blog']].map(([href, key]) => `<a class="nav-link" href="${href}">${esc(ui(key))}<span class="icon" aria-hidden="true">arrow_forward</span></a>`).join('')}</div>
+        <div class="next">${[['/about', 'nav_experience'], ['/project', 'nav_projects'], ['/research', 'nav_research'], ['/skill', 'nav_skills'], ['/blog', 'nav_blog']].map(([href, key]) => `<a class="nav-link" href="${href}">${esc(ui(key))}<span class="icon" aria-hidden="true">arrow_forward</span></a>`).join('')}</div>
       </nav>
     </div>
     ${isFlat() ? '' : items.map((item, index) => `<span class="tunnel__anchor" id="${attr(item.id)}" style="--at:${index + 1}"></span>`).join('')}`);
@@ -204,6 +211,8 @@ function armSnap() {
     snap: {
       snapTo(progress, self) {
         const x = progress * gaps;
+        // On a slow machine the scroll of a link pauses long enough to look finished: send it on, not to the nearest stop.
+        if (state.jump !== null) return state.jump / gaps;
         if (Math.abs(x - Math.round(x)) < 0.14) return progress;
         return (self.direction > 0 ? Math.ceil(x) : Math.floor(x)) / gaps;
       },
@@ -227,7 +236,7 @@ function renderAbout() {
       <div class="about__head" data-reveal="head">
         <img src="/mascot_transparent.png" alt="" width="64" height="64" loading="lazy">
         <h1 class="section-title">${esc(t(about.title))}</h1>
-        <p class="section-lead">${esc(t(about.intro))}</p>
+        ${t(about.intro).split('\n').filter(Boolean).map((line) => `<p class="section-lead">${esc(line)}</p>`).join('')}
       </div>
       <div class="lens" data-specular>
         <span class="timeline__rail" aria-hidden="true"></span>
@@ -246,6 +255,51 @@ function renderAbout() {
     </div>`);
 }
 
+// Pieces of a project, shared by the card on /project and the page of one project.
+const projectLinks = (project) => (project.liveUrl || project.url || project.postUrl ? `<div class="project__repo">
+              ${project.liveUrl ? anchor(project.liveUrl, 'btn btn--primary btn--sm', `${esc(ui('try_live'))}<span class="icon" aria-hidden="true">north_east</span>`) : ''}
+              ${project.url ? anchor(project.url, 'btn btn--sm', `${brandIcon('github')}${esc(ui('view_repo'))}`) : ''}
+              ${project.postUrl ? anchor(project.postUrl, 'btn btn--sm', `<span class="icon" aria-hidden="true">auto_stories</span>${esc(ui('read_post'))}`) : ''}
+            </div>` : '');
+const projectDetail = (project) => `<div class="project__detail">
+            ${project.facts?.length ? `<ul class="project__facts">${project.facts.map((fact) => `<li><strong>${esc(t(fact.value))}</strong>${esc(t(fact.label))}</li>`).join('')}</ul>` : ''}
+            <ul class="project__bullets">
+              ${(project.bullets || []).map((bullet) => `<li>${esc(t(bullet))}</li>`).join('')}
+            </ul>
+            ${project.stack?.length ? `<div class="project__stack">${project.stack.map((item) => `<span class="chip">${esc(item)}</span>`).join('')}</div>` : ''}
+          </div>`;
+const projectBadge = (project) => (project.badge ? `<span class="badge-live">${esc(project.badge)}</span>` : '');
+
+// One project at its own address, so it can be sent to someone: /projects/<slug>.
+function showProject(slug) {
+  const projects = showcaseItems().filter((item) => !item.skill);
+  const project = projects.find((item) => item.id === slug);
+  const back = `<a class="btn btn--sm nav-link" href="/project"><span class="icon" aria-hidden="true">arrow_back</span>${esc(ui('all_projects'))}</a>`;
+  document.title = `${project?.name || ui('nav_projects')} — ${t(state.content.hero.name)}`;
+  if (!project) {
+    $('#view-project').innerHTML = `<div class="section project-page"><div class="state lens" role="status"><span>${esc(ui('no_project'))}</span><span>${back}</span></div></div>`;
+    return;
+  }
+  const others = projects.filter((item) => item !== project);
+  $('#view-project').innerHTML = `
+    <section class="section project-page">
+      ${back}
+      <article class="project lens">
+        <div>
+          <h1 class="project__name">${esc(project.name)}${projectBadge(project)}</h1>
+          <p class="project__role">${esc(project.role)}</p>
+          <span class="meta">${esc(project.period)}</span>
+          ${demoHtml(project)}
+          ${projectLinks(project)}
+        </div>
+        ${projectDetail(project)}
+      </article>
+      ${others.length ? `<nav aria-labelledby="other-projects"><h2 id="other-projects">${esc(ui('other_projects'))}</h2>${others.map((item) => anchor(`/projects/${item.id}`, 'btn', esc(item.name))).join('')}</nav>` : ''}
+    </section>`;
+  const video = $('#view-project video');
+  if (video) video.controls = true;
+}
+
 function renderProjects() {
   const projects = state.content.projects;
   return draw('project', `
@@ -256,27 +310,28 @@ function renderProjects() {
         return `
         <article class="project lens" data-specular style="--i:${index}">
           <div>
-            <h3 class="project__name">${esc(project.name)}${project.badge ? `<span class="badge-live">${esc(project.badge)}</span>` : ''}</h3>
+            <h3 class="project__name">${anchor(`/projects/${slugOf(project.name)}`, '', esc(project.name))}${projectBadge(project)}</h3>
             <p class="project__role">${esc(project.role)}</p>
             <span class="meta">${esc(project.period)}</span>
             ${cover ? `<img class="project__cover" src="${attr(cover)}" alt="${attr(`${project.name} demo`)}" loading="lazy" decoding="async" width="1920" height="960">` : ''}
-            ${project.liveUrl || project.url || project.postUrl ? `<div class="project__repo">
-              ${project.liveUrl ? anchor(project.liveUrl, 'btn btn--primary btn--sm', `${esc(ui('try_live'))}<span class="icon" aria-hidden="true">north_east</span>`) : ''}
-              ${project.url ? anchor(project.url, 'btn btn--sm', `${brandIcon('github')}${esc(ui('view_repo'))}`) : ''}
-              ${project.postUrl ? anchor(project.postUrl, 'btn btn--sm', `<span class="icon" aria-hidden="true">auto_stories</span>${esc(ui('read_post'))}`) : ''}
-            </div>` : ''}
+            ${projectLinks(project)}
           </div>
-          <div class="project__detail">
-            ${project.facts?.length ? `<ul class="project__facts">${project.facts.map((fact) => `<li><strong>${esc(t(fact.value))}</strong>${esc(t(fact.label))}</li>`).join('')}</ul>` : ''}
-            <ul class="project__bullets">
-              ${(project.bullets || []).map((bullet) => `<li>${esc(t(bullet))}</li>`).join('')}
-            </ul>
-            ${project.stack?.length ? `<div class="project__stack">${project.stack.map((item) => `<span class="chip">${esc(item)}</span>`).join('')}</div>` : ''}
-          </div>
+          ${projectDetail(project)}
           <span class="project__shade" aria-hidden="true"></span>
         </article>`;
       }).join('')}
     </div>`);
+}
+
+function paperLinks(paper) {
+  const doi = String(paper.doi || '').replace(/^https?:\/\/(dx\.)?doi\.org\//, '');
+  const links = [
+    paper.pdfUrl && anchor(paper.pdfUrl, 'btn btn--sm', esc(ui('paper_pdf')), { newTab: true }),
+    doi && anchor(`https://doi.org/${doi}`, 'btn btn--sm', `DOI<span class="icon" aria-hidden="true">north_east</span>`),
+    paper.url && anchor(paper.url, 'btn btn--sm', `${esc(ui('paper_page'))}<span class="icon" aria-hidden="true">north_east</span>`),
+    paper.postUrl && anchor(paper.postUrl, 'btn btn--sm', `<span class="icon" aria-hidden="true">auto_stories</span>${esc(ui('read_post'))}`)
+  ].filter(Boolean);
+  return links.length ? `<div class="paper__links">${links.join('')}</div>` : '';
 }
 
 function renderPapers() {
@@ -288,9 +343,12 @@ function renderPapers() {
     <ol class="papers">
       ${(papers.items || []).map((paper) => `
         <li class="paper lens" data-specular>
-          <span class="paper__venue">${esc(paper.venue)}</span>
-          <h3>${paper.url ? anchor(paper.url, '', esc(paper.title)) : esc(paper.title)}</h3>
+          <p class="paper__venue">${esc(paper.venue)}${t(paper.status) ? `<span class="chip">${esc(t(paper.status))}</span>` : ''}</p>
+          <h3>${esc(paper.title)}</h3>
+          ${paper.authors ? `<p class="paper__authors">${esc(paper.authors)}${t(paper.position) ? ` · <strong>${esc(t(paper.position))}</strong>` : ''}</p>` : ''}
           <p>${esc(t(paper.note))}</p>
+          ${t(paper.abstract) ? `<details><summary>${esc(ui('abstract'))}</summary><p lang="en">${esc(t(paper.abstract))}</p></details>` : ''}
+          ${paperLinks(paper)}
         </li>`).join('')}
     </ol>`);
 }
@@ -343,7 +401,7 @@ function renderFooter() {
       <div>
         <h2>${esc(t(contact.title))}</h2>
         <p class="section-lead">${esc(t(contact.intro))}</p>
-        <div class="hero__actions">${anchor(social.cvUrl, 'btn btn--primary', `<span class="icon" aria-hidden="true">download</span>${esc(ui('resume'))}`)}</div>
+        <div class="hero__actions">${anchor(cvHref(), 'btn btn--primary', `<span class="icon" aria-hidden="true">download</span>${esc(ui('resume'))}`)}</div>
       </div>
       <ul class="contact-list">
         ${contact.phone ? row(`tel:${contact.phone.replace(/\s+/g, '')}`, icon('call'), t(contact.phoneLabel) || ui('phone'), contact.phone) : ''}
@@ -354,7 +412,7 @@ function renderFooter() {
       </ul>
     </div>
     <p class="site-footer__end"><span>${esc(t(contact.closing))}</span><span>© ${new Date().getFullYear()} ${esc(t(hero.name))} · ${esc(ui('footer_rights'))}</span></p>`;
-  $('#nav-resume').setAttribute('href', safeUrl(social.cvUrl));
+  $('#nav-resume').setAttribute('href', safeUrl(cvHref()));
   $('[data-bind="brand"]').textContent = t(hero.name);
   $('.brand').setAttribute('aria-label', `${t(hero.name)}, ${ui('home')}`);
 }
@@ -584,6 +642,7 @@ function parseRoute(pathname) {
   if (path === '/admin' || path.startsWith('/admin/')) return { name: 'admin' };
   if (path === '/blog') return { name: 'blog' };
   if (path.startsWith('/blog/')) return { name: 'post', slug: decodeURIComponent(path.slice(6)) };
+  if (path.startsWith('/projects/')) return { name: 'project', slug: path.slice(10) };
   if (path === '/contact') return { name: 'about', section: 'site-footer' };
   if (SECTION_ROUTES[path]) return { name: 'about', section: SECTION_ROUTES[path] };
   return { name: 'home', section: hashId() || null };
@@ -603,7 +662,7 @@ function restoreSpaRedirect() {
 }
 
 function viewFor(name) {
-  return name === 'blog' ? $('#view-blog') : name === 'post' ? $('#view-post') : name === 'about' ? $('#view-about') : $('#view-home');
+  return name === 'blog' ? $('#view-blog') : name === 'post' ? $('#view-post') : name === 'project' ? $('#view-project') : name === 'about' ? $('#view-about') : $('#view-home');
 }
 
 async function swapView(nextName) {
@@ -638,6 +697,10 @@ async function swapView(nextName) {
 function scrollToSection(id, smooth) {
   const target = id ? document.getElementById(id) : null;
   const behavior = smooth && !reduceMotion ? 'smooth' : 'auto';
+  if (state.route?.name === 'home' && behavior === 'smooth' && !isFlat()) {
+    const stop = target ? showcaseItems().findIndex((item) => item.id === id) + 1 : 0;
+    state.jump = stop === state.stop ? null : stop;
+  }
   if (target) target.scrollIntoView({ behavior, block: 'start' });
   else window.scrollTo({ top: 0, behavior });
 }
@@ -654,6 +717,7 @@ async function handleRoute({ initial = false } = {}) {
   $('#reading-progress').hidden = route.name !== 'post';
   state.tocHeadings = [];
 
+  state.jump = null;
   if (route.name !== 'home') {
     showcase.pause();
     armSnap();
@@ -677,7 +741,7 @@ async function handleRoute({ initial = false } = {}) {
     armSnap();
     updateNav('home');
   } else if (route.name === 'about') {
-    document.title = `${ui('nav_about')} — ${t(state.content.hero.name)}`;
+    document.title = `${ui(SECTION_TITLES[route.section] || 'nav_about')} — ${t(state.content.hero.name)}`;
     const wasAbout = previous?.name === 'about';
     await swapView('about');
     // Reveals are measured against the visible page, so they are armed on the first visit, not at boot.
@@ -693,6 +757,13 @@ async function handleRoute({ initial = false } = {}) {
     }
     requestAnimationFrame(updateSceneFromScroll);
     updateNav(route.section);
+  } else if (route.name === 'project') {
+    // Drawn first: unlike a post it needs no loading, so the page arrives complete.
+    showProject(route.slug);
+    await swapView('project');
+    if (previous?.name === 'project') window.scrollTo(0, 0);
+    setRouteScene(READING_FOCUS.post);
+    updateNav('home');
   } else if (route.name === 'blog') {
     document.title = `${ui('blog_title')} — ${t(state.content.hero.name)}`;
     await swapView('blog');
@@ -742,7 +813,7 @@ function leaveTunnel(href) {
 // ---------------------------------------------------------------- Navigation state
 
 function updateNav(sectionId) {
-  const key = sectionId === 'writing' ? 'blog' : ['project', 'papers'].includes(sectionId) ? 'about' : sectionId;
+  const key = sectionId === 'writing' ? 'blog' : ['project', 'education'].includes(sectionId) ? 'about' : sectionId;
   $$('[data-nav]').forEach((link) => link.setAttribute('aria-current', String(link.dataset.nav === key)));
   const indicator = $('.nav-indicator');
   const active = $(`#nav-links [data-nav="${key}"]`);
@@ -756,7 +827,7 @@ function updateNav(sectionId) {
   indicator.style.opacity = '1';
 }
 
-const currentNav = () => (state.route?.name === 'about' ? state.activeSection : state.route?.name === 'home' ? 'home' : 'blog');
+const currentNav = () => (state.route?.name === 'about' ? state.activeSection : ['home', 'project'].includes(state.route?.name) ? 'home' : 'blog');
 
 function observeSections() {
   const observer = new IntersectionObserver((entries) => {
@@ -870,7 +941,7 @@ function startSceneWhenIdle() {
   const begin = async () => {
     const { startScene } = await import('./scene.js');
     const controller = await startScene($('#field'), { reducedMotion: reduceMotion });
-    if (!controller) return;
+    if (!controller) return showStill();
     state.scene = controller;
     if (motion) {
       state.createTunnel = (await import('./tunnel.js')).createTunnel;
@@ -894,8 +965,15 @@ function startSceneWhenIdle() {
     if (motion) setTimeout(() => idle(warm), 3000);
   };
   const idle = window.requestIdleCallback || ((callback) => setTimeout(callback, 200));
-  idle(() => begin().catch(() => {}), { timeout: 1500 });
+  idle(() => begin().catch(showStill), { timeout: 1500 });
 }
+
+// No WebGL, no three.js or a lost graphics context: a picture of the scene takes the place of the canvas.
+function showStill() {
+  root.classList.add('scene-still');
+}
+$('#field').addEventListener('webglcontextlost', showStill);
+$('#field').addEventListener('webglcontextrestored', () => root.classList.remove('scene-still'));
 
 // ---------------------------------------------------------------- Motion
 
@@ -1108,6 +1186,7 @@ function bindEvents() {
     renderHome();
     setupReveals();
     if (state.route?.name === 'blog') showBlogList();
+    if (state.route?.name === 'project') showProject(state.route.slug);
     if (state.route?.name === 'post') {
       const slug = postVersion(state.route.slug);
       if (slug === state.route.slug) showPost(slug);
@@ -1124,12 +1203,19 @@ function bindEvents() {
     lens.style.setProperty('--my', `${event.clientY - rect.top}px`);
   }, { passive: true });
 
+  // An opened abstract moves everything below it.
+  $('#papers').addEventListener('toggle', () => window.ScrollTrigger?.refresh(), true);
+
   // Sections not scrolled to yet are only transparent, so the keyboard can reach their links: show them at once.
   $('#view-about').addEventListener('focusin', (event) => {
     const reveals = state.revealCtx[event.target.closest('section')?.id]?.getTweens() || [];
     reveals.forEach((tween) => tween.vars.scrollTrigger?.once && tween.play());
   });
 
+  // Someone who takes over the scroll decides where it ends.
+  ['wheel', 'touchstart', 'pointerdown', 'keydown'].forEach((type) => window.addEventListener(type, () => {
+    state.jump = null;
+  }, { passive: true, capture: true }));
   window.addEventListener('popstate', () => handleRoute());
   bindSearch();
   window.addEventListener('scroll', onScrollFrame, { passive: true });
@@ -1145,7 +1231,11 @@ function bindEvents() {
 const showcase = createShowcase($('#showcase'), {
   // The address follows the stop, so a link can be shared and Back returns to the same product.
   onStop(index) {
+    state.stop = index;
     if (state.route?.name !== 'home') return;
+    // Stops passed on the way to a link's target are not where the visitor is.
+    if (state.jump !== null && state.jump !== index) return;
+    state.jump = null;
     const items = showcaseItems();
     const id = items[index - 1]?.id;
     // Resting at the links to the other pages: lay the next page out now, unseen, so the flight does not wait for it.
@@ -1173,9 +1263,9 @@ function searchEntries() {
   const entry = (kind, title, href, note, ...text) => ({ kind, title: title || '', href, note: note || '', text: text.join(' ') });
   const twin = (post) => (state.posts || []).filter((other) => other.slug.replace(/-vi$/, '') === post.slug.replace(/-vi$/, ''));
   return [
-    ...showcaseItems().map((item) => entry(item.skill ? 'kind_tool' : 'kind_product', item.name, `/#${item.id}`, t(item.summary), both(item.summary), item.role, ...(item.stack || []), ...(item.bullets || []).map(both))),
+    ...showcaseItems().map((item) => entry(item.skill ? 'kind_tool' : 'kind_product', item.name, item.skill ? `/#${item.id}` : `/projects/${item.id}`, t(item.summary), both(item.summary), item.role, ...(item.stack || []), ...(item.bullets || []).map(both))),
     ...orderedPosts().map((post) => ({ ...entry('kind_post', post.title, `/blog/${encodeURIComponent(post.slug)}`, post.excerpt, ...twin(post).flatMap((other) => [other.title, other.excerpt, ...(other.tags || [])]).filter(Boolean)), body: twin(post).flatMap((other) => (other.contentBlocks || []).map((block) => block.data?.text || '')).join(' ') })),
-    ...(papers.items || []).map((paper) => entry('kind_paper', paper.title, '/papers', paper.venue, paper.venue, both(paper.note))),
+    ...(papers.items || []).map((paper) => entry('kind_paper', paper.title, '/research', paper.venue, paper.venue, paper.authors, both(paper.note), both(paper.abstract))),
     ...(about.experience || []).map((job) => entry('kind_job', `${t(job.role)}, ${job.org}`, '/about', job.period, both(job.role), both(job.description))),
     ...(skills.groups || []).map((group) => entry('kind_skill', group.name, '/skill', (group.items || []).join(', '), ...(group.items || []))),
     ...(education.schools || []).map((school) => entry('kind_education', school.name, '/education', t(school.degree), both(school.degree))),
@@ -1269,6 +1359,7 @@ function applySiteContent(sections) {
     lines().forEach(({ el, text, top }, index) => gsap.from(el, { y: before[index].top - top, opacity: Number(text === before[index].text), duration: 0.6, ease: 'expo.out', clearProps: 'all' }));
   }
   renderFooter();
+  if (state.route?.name === 'project') showProject(state.route.slug);
   const renders = { about: renderAbout, project: renderProjects, papers: renderPapers, skill: renderSkills, education: renderEducation, writing: () => Boolean(state.posts) && renderWriting() };
   setupReveals(Object.keys(renders).filter((id) => renders[id]() !== false));
 }
