@@ -1,6 +1,6 @@
 # Blog & site admin
 
-Admin UI: `https://nblab.id.vn/admin/` (file `admin/index.html`). It edits blog posts, tags and every home-page section through the API on the same domain (`server-rs/`).
+Admin UI: `https://portfolio.nblab.id.vn/admin/` (file `admin/index.html`). It edits blog posts, tags and every home-page section through the API on the same domain (`server-rs/`).
 
 Never write real passwords, keys or connection strings in this repo — it is public.
 

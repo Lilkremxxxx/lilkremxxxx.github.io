@@ -486,16 +486,21 @@ async fn explain_too_large(response: Response) -> Response {
     response
 }
 
-fn https_url(request: &Request) -> Option<String> {
+fn moved(request: &Request) -> Option<Redirect> {
     let header = |name: &str| request.headers().get(name)?.to_str().ok();
-    let host = header("host").filter(|_| header("x-forwarded-proto") == Some("http"))?;
-    Some(format!("https://{host}{}", request.uri()))
+    let host = header("host")?;
+    // Temporary on purpose: browsers must not remember it once something else lives at nblab.id.vn.
+    if host == "nblab.id.vn" {
+        return Some(Redirect::temporary(&format!("https://portfolio.nblab.id.vn{}", request.uri())));
+    }
+    // Cloudflare passes plain HTTP through; the admin password must never travel that way.
+    (header("x-forwarded-proto") == Some("http"))
+        .then(|| Redirect::permanent(&format!("https://{host}{}", request.uri())))
 }
 
-// Cloudflare passes plain HTTP through; the admin password must never travel that way.
-async fn force_https(request: Request, next: Next) -> Response {
-    match https_url(&request) {
-        Some(url) => Redirect::permanent(&url).into_response(),
+async fn canonical_url(request: Request, next: Next) -> Response {
+    match moved(&request) {
+        Some(redirect) => redirect.into_response(),
         None => next.run(request).await,
     }
 }
@@ -529,7 +534,7 @@ fn router(app: App, cors_origins: &str) -> Router {
         .fallback(files::serve)
         .layer(axum::middleware::map_response(explain_too_large))
         .layer(cors)
-        .layer(axum::middleware::from_fn(force_https))
+        .layer(axum::middleware::from_fn(canonical_url))
         .with_state(app)
 }
 
@@ -573,6 +578,22 @@ mod tests {
 
     fn input(body: Value, require_slug: bool) -> Result<PostInput, ApiError> {
         read_post_input(&Bytes::from(body.to_string()), require_slug)
+    }
+
+    #[test]
+    fn redirects_to_the_canonical_url() {
+        let target = |host: &str, proto: &str| {
+            let request = Request::builder().uri("/blog/x?a=1").header("host", host).header("x-forwarded-proto", proto);
+            let response = moved(&request.body(Default::default()).unwrap())?.into_response();
+            let location = response.headers()[header::LOCATION].to_str().unwrap().to_owned();
+            Some((response.status().as_u16(), location))
+        };
+        let url = "https://portfolio.nblab.id.vn/blog/x?a=1".to_owned();
+        assert_eq!(target("nblab.id.vn", "https"), Some((307, url.clone())));
+        assert_eq!(target("nblab.id.vn", "http"), Some((307, url.clone())));
+        assert_eq!(target("portfolio.nblab.id.vn", "http"), Some((308, url)));
+        assert_eq!(target("portfolio.nblab.id.vn", "https"), None);
+        assert_eq!(target("blog-api.verbaa.pp.ua", "https"), None);
     }
 
     #[test]

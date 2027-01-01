@@ -1,12 +1,12 @@
-# CLAUDE.md — nblab.id.vn
+# CLAUDE.md — portfolio.nblab.id.vn
 
-Portfolio + blog cá nhân của **Nguyễn Nhật Bằng (AI Engineer)**. Site public: https://nblab.id.vn
+Portfolio + blog cá nhân của **Nguyễn Nhật Bằng (AI Engineer)**. Site public: https://portfolio.nblab.id.vn
 Repo: `github.com/Lilkremxxxx/lilkremxxxx.github.io`, nhánh `main`. Thư mục cha `nhatbang_web/` là một git repo rỗng khác — chỉ làm việc trong thư mục này.
 
 ## Kiến trúc (3 phần)
 
 ```
-Browser ──► https://nblab.id.vn  (Cloudflare Tunnel, unit: blog-api-verbaa-cloudflared, hostname cấu hình trên dashboard Cloudflare)
+Browser ──► https://portfolio.nblab.id.vn  (Cloudflare Tunnel, unit: blog-api-verbaa-cloudflared, hostname cấu hình trên dashboard Cloudflare)
               └─► server-rs/ (Rust, axum)  127.0.0.1:8787  (systemd user unit: blog-backend, chạy từ ~/nhatbang_web/nblab-live)
                     ├─► nblab-live/site/   index.html (site) · admin/index.html (admin) · assets/
                     ├─► uploads/           ảnh + CV
@@ -14,8 +14,9 @@ Browser ──► https://nblab.id.vn  (Cloudflare Tunnel, unit: blog-api-verbaa
 ```
 
 - Bản cũ https://lilkremxxxx.github.io (GitHub Pages) vẫn chạy song song và gọi API qua https://blog-api.verbaa.pp.ua. Hostname này trỏ vào cùng server; **không được bỏ**, vì bài viết và CV trong DB lưu URL tuyệt đối tới nó.
-- `api.js`: trên `nblab.id.vn` gọi API cùng domain, nơi khác gọi `blog-api.verbaa.pp.ua`.
+- `api.js`: trên `portfolio.nblab.id.vn` gọi API cùng domain, nơi khác gọi `blog-api.verbaa.pp.ua`.
 - DNS của `nblab.id.vn` quản lý trên Cloudflare (nameserver ở Tenten đã trỏ sang Cloudflare).
+- `nblab.id.vn` chuyển hướng tạm (307) sang `portfolio.nblab.id.vn` trong `moved()` ở `server-rs/src/main.rs`. Muốn dùng domain gốc cho việc khác: đổi route `nblab.id.vn` của tunnel trên dashboard.
 
 ### 1. Frontend public — `index.html` + `assets/`
 - **Không có build step, không Tailwind.** CSS thuần: `assets/css/tokens.css` (tokens, `.lens` = vật liệu kính, `.btn`, `.chip`), `site.css` (layout), `article.css` (render block bài viết, dùng chung với admin). JS là ES module: `assets/js/site.js` (router, render, motion), `content.js` (nội dung mặc định EN/VN + `mergeSections`), `blocks.js` (render block, dùng chung), `api.js` (fetch + API base), `scene.js` (nền three.js).
@@ -72,7 +73,7 @@ Browser ──► https://nblab.id.vn  (Cloudflare Tunnel, unit: blog-api-verbaa
 - `npm run dev:static` (cổng 5500, giả lập GitHub Pages) + API ở 8787, mở `http://localhost:5500/?api=http://localhost:8787`. Chi tiết: `docs/blog-admin.md`.
 
 ### Deploy
-- **nblab.id.vn**: trên minipc, trong `~/nhatbang_web/nblab` (clone sạch của repo): `git pull --ff-only`, rồi `bash scripts/deploy.sh` (chỉ file tĩnh, có hiệu lực ngay) hoặc `bash scripts/deploy.sh --server` (test + build Rust trong container, thay binary, restart). Script lấy từ commit `HEAD`, không lấy file chưa commit. Bản trước nằm ở `nblab-live/site.old` và `nblab-live/nblab-server.old`.
+- **portfolio.nblab.id.vn**: trên minipc, trong `~/nhatbang_web/nblab` (clone sạch của repo): `git pull --ff-only`, rồi `bash scripts/deploy.sh` (chỉ file tĩnh, có hiệu lực ngay) hoặc `bash scripts/deploy.sh --server` (test + build Rust trong container, thay binary, restart). Script lấy từ commit `HEAD`, không lấy file chưa commit. Bản trước nằm ở `nblab-live/site.old` và `nblab-live/nblab-server.old`.
 - Cache: trình duyệt luôn hỏi lại HTML/JS/CSS, Cloudflare giữ bản sao JS/CSS/ảnh 10 phút, nên bản mới có thể lên chậm tới 10 phút (muốn ngay thì Purge Cache trên dashboard). Zone `nblab.id.vn` phải để Browser Cache TTL = *Respect Existing Headers*, nếu không Cloudflare đè thành 4 giờ.
 - **GitHub Pages** (bản cũ): push `main` → workflow `.github/workflows/pages.yml` copy `index.html 404.html admin assets *.pdf *.png` sang nhánh `gh-pages`.
 - File/thư mục frontend mới ở gốc repo (ngoài `assets/`, `admin/`) **phải thêm vào cả `scripts/deploy.sh` và bước `cp` của workflow**. `docs/`, `db/`, `server/`, `server-rs/`, các file .md không được phục vụ trên site.
